@@ -6,6 +6,7 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 set( SOURCES
+src/MulleJS+ObjC.m
 src/MulleJS.m
 src/main.m
 )

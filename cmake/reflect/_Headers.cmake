@@ -23,6 +23,7 @@ src/reflect/_mujs-objc-simp-import.h
 )
 
 set( PUBLIC_HEADERS
+src/MulleJS+ObjC.h
 src/MulleJS.h
 src/import.h
 src/version.h

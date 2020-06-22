@@ -136,6 +136,7 @@ typedef struct
    return( a);
 }
 
+
 @end
 
 
@@ -221,6 +222,22 @@ void  test_twoparam( void)
 }
 
 
+
+void  test_twoparam_objc( void)
+{
+   MulleJS  *js;
+
+   fprintf( stderr, "%s\n", __PRETTY_FUNCTION__);
+
+   js = [MulleJS object];
+
+   [js runScriptCString:""
+    "$objc( 'Hello', 'printInt:', 18, 'int:', 48); \n"
+   ];
+}
+
+
+
 /*
  * This doesn't work anymore because the NSNumber object
  * will be auto-converted to a `double` in JavaScript
@@ -265,11 +282,11 @@ void  test_double( void)
 void  test_hello( void)
 {
    MulleJS  *js;
-   
+
    fprintf( stderr, "%s\n", __PRETTY_FUNCTION__);
-   
+
    js = [MulleJS object];
-   
+
    [js runScriptCString:""
     "var i = 0; \n"
     "for( i = 0; i < 10000; i++) \n"
@@ -279,7 +296,7 @@ void  test_hello( void)
     "objc_call( cls, sel, [ 18.0, 48.0, 1848, -1 ]); \n"
     "}\n"
     ];
-   
+
 }
 
 /*
@@ -314,6 +331,7 @@ void  test_loop( void)
 
 int  main( int argc, char *argv[])
 {
+   test_twoparam_objc();
 /*
    test_float();
    test_double();
@@ -323,7 +341,7 @@ int  main( int argc, char *argv[])
    test_rect();
    test_twoparam();
    test_hello();
- */
    test_loop();
+*/
    return( 0);
 }

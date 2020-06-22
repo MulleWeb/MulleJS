@@ -199,30 +199,6 @@ enum MulleJSObjectCode
 
 @implementation MulleJS ( ObjC)
 
-static void   MulleJS_objc_getClass( js_State *J)
-{
-   char    *s;
-   Class   cls;
-
-   s   = (char *) js_tostring( J, 1);
-   cls = MulleObjCLookupClassByName( s);
-
-   js_getglobal( J, "Object");
-   js_getproperty( J, -1, "prototype");
-   js_newuserdata( J, ID_TAG, cls, 0);
-}
-
-
-static void   MulleJS_objc_registerSelector( js_State *J)
-{
-   char   *s;
-   SEL    sel;
-
-   s   = (char *) js_tostring( J, 1);
-   sel = MulleObjCCreateSelector( s);
-   js_pushnumber( J, sel);
-}
-
 
 // taken and modified from jsValue.c#10
 static unsigned int jsV_numbertounsignedinteger(double n)
@@ -1087,6 +1063,101 @@ found:
 }
 
 
+
+//
+// Here we assemble the selector from key/value pairs
+// first argument is a string ? then make it a class call
+// ex:   objc( foo, "a:", 1, "b:", 2)
+// ex:   objc( "Foo", "class")
+//
+// We recompose the stack so it looks like a regular call via
+// objcCall
+//
+static void   rewrite_parameters( js_State *J)
+{
+   char                  *s;
+   struct mulle_buffer   buffer;
+   auto char             buf[ 256];
+   int                   idx;
+   SEL                   sel;
+   int                   n;
+
+   //
+   // it's not Objective-C where we can return nil, we return
+   // undefined
+   //
+   if( js_isstring( J, 1))
+   {
+      MulleJS_objc_getClass( J);  // assume this works
+      js_replace( J, 1);
+   }
+
+   mulle_buffer_init_with_static_bytes( &buffer, buf, sizeof( buf), &mulle_default_allocator);
+   {
+      idx = 2;
+      // now combine all the selectors into one
+      do
+      {
+         s = (char *) js_tostring( J, idx);
+         n = (int) strlen( s);
+         if( idx > 2)
+         {
+            if( s[ n - 1] != ':')
+               break;
+            js_remove( J, idx); // keep first selector position, but remove fragments
+         }
+         else
+            ++idx; // skip sel fragment
+         ++idx; // skip arg
+
+         mulle_buffer_add_bytes( &buffer, s, n);
+      }
+      while( js_isstring( J, idx));
+
+      mulle_buffer_zero_last_byte( &buffer);
+      s   = mulle_buffer_get_bytes( &buffer);
+      sel = mulle_objc_methodid_from_string( s);
+      js_pushnumber( J, (double) (uintptr_t) sel);
+
+      js_replace( J, 2);
+   }
+
+   mulle_buffer_done( &buffer);
+}
+
+
+static void   MulleJS_objc( js_State *J)
+{
+   rewrite_parameters( J);
+   MulleJS_objc_call( J);
+}
+
+
+static void   MulleJS_objc_getClass( js_State *J)
+{
+   char    *s;
+   Class   cls;
+
+   s   = (char *) js_tostring( J, 1);
+   cls = MulleObjCLookupClassByName( s);
+
+   js_getglobal( J, "Object");
+   js_getproperty( J, -1, "prototype");
+   js_newuserdata( J, ID_TAG, cls, 0);
+}
+
+
+static void   MulleJS_objc_registerSelector( js_State *J)
+{
+   char   *s;
+   SEL    sel;
+
+   s   = (char *) js_tostring( J, 1);
+   sel = MulleObjCCreateSelector( s);
+   js_pushnumber( J, sel);
+}
+
+
 - (void) includeObjC
 {
    js_newcfunction(_state, MulleJS_objc_getClass, "objc_getClass", 1);
@@ -1098,6 +1169,9 @@ found:
 
    js_newcfunction(_state, MulleJS_objc_registerSelector, "objc_registerSelector", 1);
    js_setglobal(_state, "objc_registerSelector");
+
+   js_newcfunction(_state, MulleJS_objc, "$objc", 3);
+   js_setglobal(_state, "$objc");
 }
 
 
