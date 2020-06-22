@@ -1,0 +1,13 @@
+.DS_Store
+dependency/
+kitchen/
+stash/
+build/
+Build/
+var/
+
+.gdb_history
+xcuserdata/
+xcshareddata/
+project.xcworkspace/
+mujs-objc-simp.sublime-workspace

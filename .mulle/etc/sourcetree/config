@@ -1,0 +1,4 @@
+craftinfo/mujs-craftinfo;local;no-delete,no-header,no-link,no-share,no-subproject,no-update;860edd49-a9e4-4462-aff8-fd0ede75d136;;;;;
+Foundation;${FOUNDATION_NODETYPE:-tar};no-singlephase;14fb3376-126c-40bb-9f99-c5c966e4c56a;${FOUNDATION_URL:-https://github.com/MulleFoundation/Foundation/archive/${MULLE_TAG}.tar.gz};${FOUNDATION_BRANCH};${FOUNDATION_TAG:-latest};;
+Foundation-startup;${FOUNDATION_STARTUP_NODETYPE:-tar};no-dynamic-link,no-header,no-intermediate-link;98d9d3ac-00b5-4507-8481-2e5fc5a51dbb;${FOUNDATION_STARTUP_URL:-https://github.com/MulleFoundation/Foundation-startup/archive/${MULLE_TAG}.tar.gz};${FOUNDATION_STARTUP_BRANCH};${FOUNDATION_STARTUP_TAG:-latest};;
+mujs;${MUJS_NODETYPE:-git};no-all-load,no-import,no-singlephase;41572de3-5598-48b0-8378-fd4f9c771e05;${MUJS_URL:-https://github.com/mulle-nat/mujs.git};${MUJS_BRANCH};${MUJS_TAG:-};;
