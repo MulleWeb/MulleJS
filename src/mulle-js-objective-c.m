@@ -1,5 +1,5 @@
 //
-//  MulleJS+ObjC.m
+//  mulle-js-objective-c.m
 //  mujs-objc-simp
 //
 //  Copyright (c) 2020 Nat! - Mulle kybernetiK.
@@ -35,20 +35,18 @@
 //
 #define _GNU_SOURCE
 
-#import "MulleJS+ObjC.h"
-
-#import <MulleObjCValueFoundation/_MulleObjCConcreteNumber.h>
+#include "mulle-js-objective-c.h"
 
 #import "import-private.h"
+#import <MulleObjCValueFoundation/_MulleObjCConcreteNumber.h>
 
-#include <mujs.h>
 #include <string.h>
 #include <stdlib.h>
 
 
 
-// Using the universe should be better if classes with deep inheritance and multiple
-// categories are called frequently. Hard to predict though.
+// Using the universe should be better if classes with deep inheritance and
+// multiple categories are called frequently. Hard to predict though.
 #define USE_UNIVERSE
 
 struct js_Value
@@ -193,11 +191,10 @@ enum MulleJSObjectCode
 @end
 
 
-#define ID_TAG        "id"
+#define ID_TAG        MULLE_JS_ID_USERDATA_TAG
 #define VOIDPTR_TAG   "void *"
 
 
-@implementation MulleJS ( ObjC)
 
 
 // taken and modified from jsValue.c#10
@@ -267,15 +264,20 @@ struct build_ctxt
  * This will wrap numbers into NSNumber for example. It will also convert
  * JS arrays into NSArray and so forth.
  */
+static int   build_argument( struct build_ctxt *ctxt);
+
 static id   get_obj_argument( js_State *J, int idx)
 {
    struct build_ctxt   inferior;
    id                  obj;
    char                *s;
    int                 i, n;
+   enum js_Type        type;
+   enum js_Class       class;
 
-   obj = NO_OBJECT;
-   switch( js_tovalue( J, idx)->type)
+   obj  = NO_OBJECT;
+   type = js_tovalue( J, idx)->type;
+   switch( type)
    {
    default :
       return( obj);
@@ -305,7 +307,8 @@ static id   get_obj_argument( js_State *J, int idx)
    //
    // JS_TOBJECT, unfortunately can be numbers, strings, booleans as well
    //
-   switch(js_toobject(J, idx)->type)
+   class = js_toobject(J, idx)->type;
+   switch( class)
    {
    case JS_CJSON:  /* JS_CJSON is a guess ! */
    case JS_COBJECT:
@@ -388,7 +391,7 @@ static id   get_obj_argument( js_State *J, int idx)
    case JS_CARGUMENTS:
    case JS_CITERATOR:
 */
-      return( obj);  // can't deal withit
+      return( obj);  // can't deal with it
 
    case JS_CUSERDATA:
       obj = js_touserdata( J, idx, ID_TAG);
@@ -408,7 +411,8 @@ static int   get_voidptr_argument( char *type, js_State *J, int idx, void **para
 
    switch( *type)
    {
-   case _C_ID :
+   case _C_CLASS :
+   case _C_ID    :
       *param = get_obj_argument( J, idx);
       if( *param == NO_OBJECT)
          return( -1);
@@ -667,6 +671,14 @@ static void   push_object_js_value( js_State *J, id obj)
    id    key;
    id    value;
 
+   // we don't want to convert objects that have just passes through
+   // alloc though. alloc/init are forbidden, retain/release/autorelease
+   // are forbidden in JavaScript. This is to prevent leaks and the
+   // problem that [NSString alloc] will be autoboxed to "" and then
+   // init comes too late.
+
+   assert( ! [obj mulleContainsProtocol:@protocol( MulleObjCClassCluster)]);
+
    switch( [obj jsObjectType])
    {
    default :
@@ -707,11 +719,15 @@ static void   push_object_js_value( js_State *J, id obj)
       return;
 
    case isObject :
-      js_getglobal( J, "Object");
-      js_getproperty( J, -1, "prototype");
-      js_newuserdata( J, ID_TAG, obj, 0);
-      return;
+      break;
    }
+
+   js_getglobal( J, "Object");
+   js_getproperty( J, -1, "prototype");
+   js_newuserdata( J, ID_TAG, obj, 0);
+   // now global is still below userdata
+   // so clobber it with userdata and implicitly pop
+   js_replace( J, -2);
 }
 
 
@@ -720,7 +736,7 @@ static void   push_object_js_value( js_State *J, id obj)
  * for the MetaABI struct return.
  * If we have a struct, we push it into an array.
  */
-static int   extract_metaabi_return_value( char *type,
+static int   push_metaabi_return_value( char *type,
                                            struct mulle_metaabi_reader *ap,
                                            js_State *J)
 {
@@ -749,6 +765,9 @@ static int   extract_metaabi_return_value( char *type,
       js_getglobal( J, "Object");
       js_getproperty( J, -1, "prototype");
       js_newuserdata( J, VOIDPTR_TAG, p, 0);
+      // now global is still below userdata
+      // so clobber it with userdata and implicitly pop
+      js_replace( J, -2);
       return( 0);
 
    case _C_CHARPTR :
@@ -841,7 +860,7 @@ static int   extract_metaabi_return_value( char *type,
       ++s;
       while( *s != _C_STRUCT_E)
       {
-         if( extract_metaabi_return_value( s, ap, J))
+         if( push_metaabi_return_value( s, ap, J))
          {
             js_pop( J, 1);  // get rid off array
             js_pushundefined( J);
@@ -865,11 +884,12 @@ static int   extract_metaabi_return_value( char *type,
  * The void pointer sized return value of a method is converted into
  * a JS representation.
  */
-static void   extract_voidptr_return_value( char *type, void *rval, js_State *J)
+static void   push_voidptr_return_value( char *type, void *rval, js_State *J)
 {
    switch( *type)
    {
-   case _C_ID :
+   case _C_CLASS :
+   case _C_ID    :
       push_object_js_value( J, rval);
       return;
 
@@ -877,6 +897,9 @@ static void   extract_voidptr_return_value( char *type, void *rval, js_State *J)
       js_getglobal( J, "Object");
       js_getproperty( J, -1, "prototype");
       js_newuserdata( J, VOIDPTR_TAG, rval, 0);
+      // now global is still below userdata
+      // so clobber it with userdata and implicitly pop
+      js_replace( J, -2);
       return;
 
    case _C_CHARPTR :
@@ -912,7 +935,7 @@ static void   extract_voidptr_return_value( char *type, void *rval, js_State *J)
 }
 
 
-static void   MulleJS_objc_call( js_State *J)
+void   mulle_js_objc_call( js_State *J)
 {
    char                                    *signature;
    enum mulle_metaabi_param                paramKind;
@@ -1045,23 +1068,59 @@ found:
    rval = MulleObjCIMPCall( (IMP) _mulle_objc_method_get_implementation( method), obj, sel, (id) param);
 #endif
 
-   rvalKind = mulle_objc_signature_get_metaabireturntype( signature);
-   switch( rvalKind)
    {
-   case mulle_metaabi_param_struct :
-      reader = mulle_metaabi_reader_make( param);  // sic! not rval
-      extract_metaabi_return_value( rvalInfo.type, &reader, J);
-      break;
+#ifndef NDEBUG
+      int   top;
 
-   case mulle_metaabi_param_void_pointer :
-      extract_voidptr_return_value( rvalInfo.type, rval, J);
-      break;
+      top = js_gettop( J);
+#endif
+      rvalKind = mulle_objc_signature_get_metaabireturntype( signature);
+      switch( rvalKind)
+      {
+      case mulle_metaabi_param_struct :
+         reader = mulle_metaabi_reader_make( param);  // sic! not rval
+         push_metaabi_return_value( rvalInfo.type, &reader, J);
+         break;
 
-   default :
-      js_pushundefined( J);
+      case mulle_metaabi_param_void_pointer :
+         push_voidptr_return_value( rvalInfo.type, rval, J);
+         break;
+
+      default :
+         js_pushundefined( J);
+      }
+
+      assert( top + 1 == js_gettop( J));
    }
 }
 
+
+void   mulle_js_objc_getClass( js_State *J)
+{
+   char    *s;
+   Class   cls;
+
+   s   = (char *) js_tostring( J, 1);
+   cls = MulleObjCLookupClassByName( s);
+
+   js_getglobal( J, "Object");
+   js_getproperty( J, -1, "prototype");
+   js_newuserdata( J, ID_TAG, cls, 0);
+   // now global is still below userdata
+   // so clobber it with userdata and implicitly pop
+   js_replace( J, -2);
+}
+
+
+static void   mulle_js_objc_register_selector( js_State *J)
+{
+   char   *s;
+   SEL    sel;
+
+   s   = (char *) js_tostring( J, 1);
+   sel = MulleObjCCreateSelector( s);
+   js_pushnumber( J, sel);
+}
 
 
 //
@@ -1073,7 +1132,7 @@ found:
 // We recompose the stack so it looks like a regular call via
 // objcCall
 //
-static void   rewrite_parameters( js_State *J)
+static int   rewrite_parameters( js_State *J)
 {
    char                  *s;
    struct mulle_buffer   buffer;
@@ -1088,7 +1147,7 @@ static void   rewrite_parameters( js_State *J)
    //
    if( js_isstring( J, 1))
    {
-      MulleJS_objc_getClass( J);  // assume this works
+      mulle_js_objc_getClass( J);  // assume this works
       js_replace( J, 1);
    }
 
@@ -1123,57 +1182,32 @@ static void   rewrite_parameters( js_State *J)
    }
 
    mulle_buffer_done( &buffer);
+
+   return( idx);
 }
 
 
-static void   MulleJS_objc( js_State *J)
+void   mulle_js_objc_eval( js_State *J)
 {
    rewrite_parameters( J);
-   MulleJS_objc_call( J);
+   mulle_js_objc_call( J);
 }
 
 
-static void   MulleJS_objc_getClass( js_State *J)
+void   mulle_js_init_objc( js_State *J)
 {
-   char    *s;
-   Class   cls;
-
-   s   = (char *) js_tostring( J, 1);
-   cls = MulleObjCLookupClassByName( s);
-
-   js_getglobal( J, "Object");
-   js_getproperty( J, -1, "prototype");
-   js_newuserdata( J, ID_TAG, cls, 0);
-}
-
-
-static void   MulleJS_objc_registerSelector( js_State *J)
-{
-   char   *s;
-   SEL    sel;
-
-   s   = (char *) js_tostring( J, 1);
-   sel = MulleObjCCreateSelector( s);
-   js_pushnumber( J, sel);
-}
-
-
-- (void) includeObjC
-{
-   js_newcfunction(_state, MulleJS_objc_getClass, "objc_getClass", 1);
-   js_setglobal(_state, "objc_getClass");
+   js_newcfunction( J, mulle_js_objc_getClass, "objc_getClass", 1);
+   js_setglobal( J, "objc_getClass");
 
    // passing "more" arguments than 3 is not a problem
-   js_newcfunction(_state, MulleJS_objc_call, "objc_call", 3);
-   js_setglobal(_state, "objc_call");
+   js_newcfunction( J, mulle_js_objc_call, "objc_call", 3);
+   js_setglobal( J, "objc_call");
 
-   js_newcfunction(_state, MulleJS_objc_registerSelector, "objc_registerSelector", 1);
-   js_setglobal(_state, "objc_registerSelector");
+   js_newcfunction( J, mulle_js_objc_register_selector, "objc_registerSelector", 1);
+   js_setglobal( J, "objc_registerSelector");
 
-   js_newcfunction(_state, MulleJS_objc, "$objc", 3);
-   js_setglobal(_state, "$objc");
+   // the general "noob" interface, slow but maps from objc [] quite nicely
+   js_newcfunction( J, mulle_js_objc_eval, "objc", 3);
+   js_setglobal( J, "objc");
 }
-
-
-@end
 

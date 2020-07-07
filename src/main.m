@@ -232,7 +232,7 @@ void  test_twoparam_objc( void)
    js = [MulleJS object];
 
    [js runScriptCString:""
-    "$objc( 'Hello', 'printInt:', 18, 'int:', 48); \n"
+    "objc( 'Hello', 'printInt:', 18, 'int:', 48); \n"
    ];
 }
 
@@ -329,10 +329,26 @@ void  test_loop( void)
 }
 
 
+void  test_objc_call( void)
+{
+   MulleJS  *js;
+
+   fprintf( stderr, "%s\n", __PRETTY_FUNCTION__);
+
+   js = [MulleJS object];
+
+   [js runScriptCString:""
+    "var obj = [NSString stringWithString:'VfL Bochum 1848']; \n"
+    "print( 'hello: ' + obj); \n"
+   ];
+}
+
 int  main( int argc, char *argv[])
 {
-   test_twoparam_objc();
+   test_objc_call();
+
 /*
+   test_twoparam_objc();
    test_float();
    test_double();
    test_rect_reverse();

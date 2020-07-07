@@ -1,5 +1,5 @@
 //
-//  MulleJS+ObjC.m
+//  mulle-js-objective-c.h
 //  mujs-objc-simp
 //
 //  Copyright (c) 2020 Nat! - Mulle kybernetiK.
@@ -33,19 +33,28 @@
 //  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 //  POSSIBILITY OF SUCH DAMAGE.
 //
-// prefer a local MulleJS over one in import.h
-#ifdef __has_include
-# if __has_include( "MulleJS.h")
-#  import "MulleJS.h"
-# endif
+#ifndef mulle_js_objective_c__h__
+#define mulle_js_objective_c__h__
+
+#include <mujs.h>
+
+
+void   mulle_js_init_objc( js_State *J);
+
+// string on stack is only paramater
+void   mulle_js_objc_getClass( js_State *J);
+
+//
+// receiver on stack as userdata type "id"
+// selector on stack as double
+// rest arguments follow
+//
+void   mulle_js_objc_call( js_State *J);
+
+//
+// pass in arguments like: receiver, "a:", 1, "b: 2"
+//
+void   mulle_js_objc_eval( js_State *J);
+
 #endif
 
-// we wan't "import.h" always anyway
-#import "import.h"
-
-
-@interface MulleJS( ObjC)
-
-- (void) includeObjC;
-
-@end
