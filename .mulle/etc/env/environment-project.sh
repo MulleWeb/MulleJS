@@ -2,7 +2,7 @@
 #
 #
 #
-export PROJECT_TYPE="executable"
+export PROJECT_TYPE="library"
 
 
 #
@@ -14,25 +14,25 @@ export PROJECT_SOURCE_DIR="src"
 #
 #
 #
-export PROJECT_NAME="mujs-objc-simp"
+export PROJECT_NAME="MulleJS"
 
 
 #
 #
 #
-export PROJECT_IDENTIFIER="mujs_objc_simp"
+export PROJECT_IDENTIFIER="MulleJS"
 
 
 #
 #
 #
-export PROJECT_DOWNCASE_IDENTIFIER="mujs_objc_simp"
+export PROJECT_DOWNCASE_IDENTIFIER="mulle_js"
 
 
 #
 #
 #
-export PROJECT_UPCASE_IDENTIFIER="MUJS_OBJC_SIMP"
+export PROJECT_UPCASE_IDENTIFIER="MULLE_JS"
 
 
 #

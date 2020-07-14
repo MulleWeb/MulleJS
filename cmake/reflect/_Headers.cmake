@@ -11,7 +11,7 @@ src/reflect
 )
 
 set( PRIVATE_GENERATED_HEADERS
-src/reflect/_mujs-objc-simp-import-private.h
+src/reflect/_MulleJS-import-private.h
 )
 
 set( PRIVATE_HEADERS
@@ -19,11 +19,12 @@ src/import-private.h
 )
 
 set( PUBLIC_GENERATED_HEADERS
-src/reflect/_mujs-objc-simp-import.h
+src/reflect/_MulleJS-import.h
 )
 
 set( PUBLIC_HEADERS
 src/MulleJS.h
+src/MulleObjCLoader+MulleJS.h
 src/import.h
 src/mulle-js-objective-c.h
 src/version.h

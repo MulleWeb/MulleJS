@@ -1,6 +1,6 @@
 //
 //  mulle-js-objective-c.h
-//  mujs-objc-simp
+//  MulleJS
 //
 //  Copyright (c) 2020 Nat! - Mulle kybernetiK.
 //  Copyright (c) 2020 Codeon GmbH.

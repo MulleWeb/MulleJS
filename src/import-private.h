@@ -15,6 +15,6 @@
    Here the prefix is harmless and serves disambiguation. If you have no
    sourcetree, then you don't need it.
  */
-#import "_mujs-objc-simp-import-private.h"
+#import "_MulleJS-import-private.h"
 
 /* You can add some more import statements here */

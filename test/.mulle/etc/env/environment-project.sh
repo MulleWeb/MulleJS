@@ -1,0 +1,55 @@
+# Fill it with mulle-env envirionment --scope  set <key> <value>
+#
+#
+#
+export PROJECT_TYPE="none"
+
+
+#
+#
+#
+export PROJECT_SOURCE_DIR="DEFAULT"
+
+
+#
+#
+#
+export PROJECT_NAME="MulleJS"
+
+
+#
+#
+#
+export PROJECT_IDENTIFIER="MulleJS"
+
+
+#
+#
+#
+export PROJECT_DOWNCASE_IDENTIFIER="mulle_js"
+
+
+#
+#
+#
+export PROJECT_UPCASE_IDENTIFIER="MULLE_JS"
+
+
+#
+#
+#
+export PROJECT_LANGUAGE="c"
+
+
+#
+#
+#
+export PROJECT_DIALECT="objc"
+
+
+#
+#
+#
+export PROJECT_EXTENSIONS="m:aam"
+
+

@@ -1,6 +1,6 @@
 //
 //  mulle-js-objective-c.m
-//  mujs-objc-simp
+//  MulleJS
 //
 //  Copyright (c) 2020 Nat! - Mulle kybernetiK.
 //  Copyright (c) 2020 Codeon GmbH.
@@ -39,6 +39,7 @@
 
 #import "import-private.h"
 #import <MulleObjCValueFoundation/_MulleObjCConcreteNumber.h>
+#import "MulleJS.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -1210,4 +1211,63 @@ void   mulle_js_init_objc( js_State *J)
    js_newcfunction( J, mulle_js_objc_eval, "objc", 3);
    js_setglobal( J, "objc");
 }
+
+
+@implementation MulleJS( MulleJSObjectiveC)
+
+
+static void  *lookup_infraclass_by_name( void *universe, char *s)
+{
+   mulle_objc_classid_t            classid;
+   struct _mulle_objc_infraclass   *cls;
+
+   if( ! universe || ! s)
+      return( Nil);
+
+   assert( _mulle_objc_universe_is_initialized( universe));
+
+   classid = mulle_objc_classid_from_string( s);
+   cls     = _mulle_objc_universe_lookup_infraclass( universe, classid);
+   return( cls);
+}
+
+
+static unsigned int  lookup_selector_by_name( void *universe, char *s)
+{
+   mulle_objc_methodid_t           methodid;
+   struct _mulle_objc_descriptor   *desc;
+
+   if( ! universe || ! s)
+      return( 0);
+
+   assert( _mulle_objc_universe_is_initialized( universe));
+
+   methodid = mulle_objc_methodid_from_string( s);
+   desc     = _mulle_objc_universe_lookup_descriptor( universe, methodid);
+   return( desc ? desc->methodid : 0);
+}
+
+
+// our hook into MulleJS
+
+- (void) includeJavaScript
+{
+   struct js_State      *J;
+   struct jsObjectiveC   objc;
+
+   J = _state;
+
+   /*
+    * Setup J to be able to parse and execute Objective-C code
+    */
+   objc.universe        = mulle_objc_object_get_universe( self);
+   objc.call            = mulle_js_objc_call;
+   objc.lookup_class    = lookup_infraclass_by_name;
+   objc.lookup_selector = lookup_selector_by_name;
+
+   js_enable_objective_c( J,  &objc);
+   mulle_js_init_objc( J);
+}
+
+@end
 

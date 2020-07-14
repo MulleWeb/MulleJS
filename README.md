@@ -1,6 +1,6 @@
-# mujs-objc-simp
+# MulleJS
 
-#### 🙄 mujs-objc-simp does something
+#### 🙄 MulleJS does something
 
 It works, often.
 

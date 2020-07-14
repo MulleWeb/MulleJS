@@ -15,6 +15,6 @@
    sourcetree, then you don't need it.
  */
 
-#import "_mujs-objc-simp-import.h"
+#import "_MulleJS-import.h"
 
 /* You can add some more import statements here */

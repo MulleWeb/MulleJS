@@ -9,8 +9,8 @@
 *         set MULLE_SOURCETREE_TO_C_RUN DISABLE
 */
 
-#ifndef _mujs_objc_simp_import_private_h__
-#define _mujs_objc_simp_import_private_h__
+#ifndef _MulleJS_import_private_h__
+#define _MulleJS_import_private_h__
 
 /* no headers */
 

@@ -5,9 +5,11 @@ stash/
 build/
 Build/
 var/
+*.dSYM/
+*.exe
 
 .gdb_history
 xcuserdata/
 xcshareddata/
 project.xcworkspace/
-mujs-objc-simp.sublime-workspace
+MulleJS.sublime-workspace

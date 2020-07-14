@@ -7,6 +7,9 @@ endif()
 
 set( SOURCES
 src/MulleJS.m
-src/main.m
 src/mulle-js-objective-c.m
+)
+
+set( STAGE2_SOURCES
+src/MulleObjCLoader+MulleJS.m
 )

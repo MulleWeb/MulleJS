@@ -1,0 +1,6 @@
++[Hello printDictionary:] {
+    a = 18;
+    b = 48;
+    c = "VfL Bochum";
+    d = YES;
+}

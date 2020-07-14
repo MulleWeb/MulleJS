@@ -14,7 +14,7 @@
 #include <stdlib.h>
 
 
-
+#if 0
 static void jsB_gc(js_State *J)
 {
 	int report = js_toboolean(J, 1);
@@ -40,6 +40,7 @@ static void jsB_compile(js_State *J)
 	const char *filename = js_isdefined(J, 2) ? js_tostring(J, 2) : "[string]";
 	js_loadstring(J, filename, source);
 }
+#endif
 
 static void jsB_print(js_State *J)
 {
@@ -64,7 +65,7 @@ static void jsB_write(js_State *J)
 	js_pushundefined(J);
 }
 
-
+#if 0
 static void jsB_read(js_State *J)
 {
 	const char *filename = js_tostring(J, 1);
@@ -116,12 +117,14 @@ static void jsB_quit(js_State *J)
 {
 	exit(js_tonumber(J, 1));
 }
+#endif
 
 static void jsB_repr(js_State *J)
 {
 	js_repr(J, 1);
 }
 
+#if 0
 static const char *require_js =
 	"function require(name) {\n"
 	"var cache = require.cache;\n"
@@ -133,6 +136,7 @@ static const char *require_js =
 	"}\n"
 	"require.cache = Object.create(null);\n"
 ;
+#endif
 
 static const char *stacktrace_js =
 	"Error.prototype.toString = function() {\n"
@@ -144,8 +148,59 @@ static const char *stacktrace_js =
 
 #pragma mark - example begin
 
+static struct
+{
+   struct mulle__pointerarray   includes;
+} Self;
+
 
 @implementation MulleJS
+
++ (void) initialize
+{
+   unsigned int             n;
+   IMP                      *p;
+   SEL                      sel;
+   struct mulle_allocator   *allocator;
+
+   // if this fails we need a mulle__functionpointerarray
+   assert( sizeof( IMP) <= sizeof( void *));
+
+   // keep _size alive, redo from start
+   _mulle__pointerarray_reset( &Self.includes);
+
+   sel       = @selector( includeJavaScript);
+   n         = _MulleObjCClassSearchInstanceClobberChain( self, sel, NULL, 0);
+   allocator = MulleObjCClassGetAllocator( self);
+   p         = (IMP *) _mulle__pointerarray_advance( &Self.includes, n, allocator);
+   _MulleObjCClassSearchInstanceClobberChain( self, sel, p, n);
+}
+
+
++ (void) deinitialize
+{
+   _mulle__pointerarray_done( &Self.includes, MulleObjCClassGetAllocator( self));
+   memset( &Self.includes, 0, sizeof( Self.includes));
+}
+
+
+static void   callIncludeJavaScriptMethods( MulleJS *self)
+{
+   unsigned int      n;
+   IMP               *imps;
+
+   /*
+    * call includeJavaScript on call categories in order of +load
+    * (i.e. MulleJS first, then the earliest loaded category etc.
+    * This is inverse from regular method lookup, which starts add the last
+    * loaded category
+    */
+   n    = _mulle__pointerarray_get_count( &Self.includes);
+   imps = (IMP *) _mulle__pointerarray_get_pointers( &Self.includes);
+   while( n)
+      MulleObjCIMPCall0( imps[ --n], self, @selector( includeJavaScript));
+
+}
 
 
 + (BOOL) isStrict
@@ -153,82 +208,56 @@ static const char *stacktrace_js =
    return( YES);
 }
 
-static void  *lookup_infraclass_by_name( void *universe, char *s)
++ (BOOL) includeBasicJavaScriptFunct
 {
-   mulle_objc_classid_t            classid;
-   struct _mulle_objc_infraclass   *cls;
-
-   if( ! universe || ! s)
-      return( Nil);
-
-   assert( _mulle_objc_universe_is_initialized( universe));
-
-   classid = mulle_objc_classid_from_string( s);
-   cls     = _mulle_objc_universe_lookup_infraclass( universe, classid);
-   return( cls);
-}
-
-
-static unsigned int  lookup_selector_by_name( void *universe, char *s)
-{
-   mulle_objc_methodid_t           methodid;
-   struct _mulle_objc_descriptor   *desc;
-
-   if( ! universe || ! s)
-      return( 0);
-
-   assert( _mulle_objc_universe_is_initialized( universe));
-
-   methodid = mulle_objc_methodid_from_string( s);
-   desc     = _mulle_objc_universe_lookup_descriptor( universe, methodid);
-   return( desc ? desc->methodid : 0);
+   return( YES);
 }
 
 
 - (instancetype) init
 {
-   MulleJS               *js;
-   struct jsObjectiveC   objc;
-   struct js_State       *J;
+   MulleJS           *js;
+   struct js_State   *J;
+   Class             cls;
 
    _objectTable = [NSMutableDictionary new];
 
-	_state = js_newstate( NULL, NULL, [[self class] isStrict] ? JS_STRICT : 0);
+   cls    = [self class];
+	_state = js_newstate( NULL, NULL, [cls isStrict] ? JS_STRICT : 0);
    J      = _state;
 
-   objc.universe        = mulle_objc_object_get_universe( self);
-   objc.call            = mulle_js_objc_call;
-   objc.lookup_class    = lookup_infraclass_by_name;
-   objc.lookup_selector = lookup_selector_by_name;
-
-   js_enable_objective_c( J,  &objc);
   // js_setregistry( J, "MulleJS");
+   if( [cls includeBasicJavaScriptFunct])
+   {
+#if 0
+   js_newcfunction(J, jsB_gc, "gc", 0);
+   js_setglobal(J, "gc");
 
-	js_newcfunction(J, jsB_gc, "gc", 0);
-	js_setglobal(J, "gc");
+   js_newcfunction(J, jsB_load, "load", 1);
+   js_setglobal(J, "load");
 
-	js_newcfunction(J, jsB_load, "load", 1);
-	js_setglobal(J, "load");
+   js_newcfunction(J, jsB_compile, "compile", 2);
+   js_setglobal(J, "compile");
+#endif
+      js_newcfunction(J, jsB_print, "print", 0);
+      js_setglobal(J, "print");
 
-	js_newcfunction(J, jsB_compile, "compile", 2);
-	js_setglobal(J, "compile");
+      js_newcfunction(J, jsB_write, "write", 0);
+      js_setglobal(J, "write");
 
-	js_newcfunction(J, jsB_print, "print", 0);
-	js_setglobal(J, "print");
+#if 0
+      js_newcfunction(J, jsB_read, "read", 0);
+      js_setglobal(J, "read");
+#endif
+      js_newcfunction(J, jsB_repr, "repr", 0);
+      js_setglobal(J, "repr");
+#if 0
+      js_newcfunction(J, jsB_quit, "quit", 1);
+      js_setglobal(J, "quit");
+#endif
+   }
 
-	js_newcfunction(J, jsB_write, "write", 0);
-	js_setglobal(J, "write");
-
-	js_newcfunction(J, jsB_read, "read", 0);
-	js_setglobal(J, "read");
-
-	js_newcfunction(J, jsB_repr, "repr", 0);
-	js_setglobal(J, "repr");
-
-	js_newcfunction(J, jsB_quit, "quit", 1);
-	js_setglobal(J, "quit");
-
-   mulle_js_init_objc( J);
+   callIncludeJavaScriptMethods( self);
 
 	return( self);
 }

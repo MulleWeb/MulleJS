@@ -31,7 +31,7 @@ if( STANDALONE)
    endif()
 
    if( NOT STANDALONE_DEFINITIONS)
-      set( STANDALONE_DEFINITIONS ${MUJS_OBJC_SIMP_DEFINITIONS})
+      set( STANDALONE_DEFINITIONS ${MULLE_JS_DEFINITIONS})
    endif()
 
    #
@@ -70,7 +70,7 @@ if( STANDALONE)
       if( NOT STANDALONE_SOURCES)
          message( FATAL_ERROR "You need to define STANDALONE_SOURCES. Add a file
 ${STANDALONE_LIBRARY_NAME}.c with contents like this to it:
-int  ___mujs_objc_simp_unused__;
+int  ___mulle_js_unused__;
 and everybody will be happy")
       endif()
 
