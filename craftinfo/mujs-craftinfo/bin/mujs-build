@@ -19,7 +19,7 @@
 #       Makefile, maybe it's easier to use the project embedded and compile
 #       the sources yourself with cmake ?
 #
-MULLE_EXECUTABLE_VERSION=0.0.1
+MULLE_EXECUTABLE_VERSION=0.0.2
 
 
 usage()
@@ -72,12 +72,12 @@ build_main()
    case "${MULLE_UNAME}" in
       linux)
          logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix='${PREFIX}' build='${build}' XCFLAGS="-fPIC"
+            make prefix="'${PREFIX}'" build="'${build}'" XCFLAGS="-fPIC"
       ;;
 
       *)
          logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix='${PREFIX}' build='${build}'
+            make prefix="'${PREFIX}'" build="'${build}'"
       ;;
    esac
 }
@@ -85,14 +85,14 @@ build_main()
 
 clean_main()
 {
-   log_entry "clean_main" "$@"#
+   log_entry "clean_main" "$@" 
 
    local build
 
    r_lowercase "${CONFIGURATION}"
    build="${RVAL}"
 
-   exektutor make build='${build}' clean
+   exekutor make build='${build}' clean
 }
 
 
@@ -128,12 +128,12 @@ install_main()
    case "${MULLE_UNAME}" in
       linux)
          logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix='${PREFIX}' build='${build}' XCFLAGS="-fPIC" install
+            make prefix="'${PREFIX}'" build="'${build}'" XCFLAGS="-fPIC" install
       ;;
 
       *)
          logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix='${PREFIX}' build='${build}' install
+            make prefix="'${PREFIX}'" build="'${build}'" install
       ;;
    esac
 }

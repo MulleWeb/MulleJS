@@ -28,7 +28,30 @@
 			"path": "."
 		},
 		{
-			"path": "/home/src/srcO/MulleWeb/mujs"
+			"file_exclude_patterns":
+			[
+				"*~",
+				"*~.*",
+				"*.chk",
+				".DS_Store",
+				"._.DS_Store",
+				"*.sublime-workspace",
+				"tmp.*"
+			],
+			"folder_exclude_patterns":
+			[
+				".git",
+				".mulle/var",
+				".unison*",
+				"addiction",
+				"build",
+				"Build",
+				"kitchen",
+				"dependency",
+				"stash",
+				"var"
+			],
+			"path": "../mujs"
 		}
 	]
 }

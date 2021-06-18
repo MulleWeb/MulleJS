@@ -1,3 +1,4 @@
 mulle-testallocator;${MULLE_TESTALLOCATOR_NODETYPE:-tar};no-import,no-singlephase;75c979d4-d4de-410b-9d34-d160754e3741;${MULLE_TESTALLOCATOR_URL:-https://github.com/mulle-core/mulle-testallocator/archive/${MULLE_TAG}.tar.gz};;${MULLE_TESTALLOCATOR_TAG:-latest};;
 MulleJS;${MULLE_JS_NODETYPE:-tar};;b5a3becc-329a-44f7-bd07-17c86494a937;${MULLE_JS_URL:-https://github.com/MulleWeb/MulleJS/archive/${MULLE_TAG}.tar.gz};;${MULLE_JS_TAG:-latest};;
 Foundation-startup;${FOUNDATION_STARTUP_NODETYPE:-tar};no-dynamic-link,no-header,no-intermediate-link;80af4913-e0cf-48f9-a54f-df44a5fcb102;${FOUNDATION_STARTUP_URL:-https://github.com/MulleFoundation/Foundation-startup/archive/${MULLE_TAG}.tar.gz};${FOUNDATION_STARTUP_BRANCH};${FOUNDATION_STARTUP_TAG:-latest};;
+m;none;no-all-load,no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-import,no-share,no-update;5D832FA9-C8E5-4E63-9D26-1A393757A7D5;;;;;

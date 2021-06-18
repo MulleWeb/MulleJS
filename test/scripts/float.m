@@ -3,19 +3,23 @@
 #include <stdio.h>
 
 
-void  test_double( void)
+/*
+ * This doesn't work anymore because the NSNumber object
+ * will be auto-converted to a `double` in JavaScript
+ */
+void  test_float( void)
 {
    MulleJS  *js;
 
-   fprintf( stderr, "%s\n", __FUNCTION__);
+   fprintf( stderr, "%s\n", __PRETTY_FUNCTION__);
 
    js = [MulleJS object];
 
    [js runScriptCString:""
     "var cls=objc_getClass('NSNumber'); \n"
-    "var sel=objc_registerSelector('numberWithDouble:'); \n"
-    "var obj=objc_call( cls, sel, -18.48e184); \n"
-    "var sel2=objc_registerSelector('doubleValue'); \n"
+    "var sel=objc_registerSelector('numberWithFloat:'); \n"
+    "var obj=objc_call( cls, sel, -18.48e18); \n"
+    "var sel2=objc_registerSelector('floatValue'); \n"
     "var value=objc_call( obj, sel2); \n"
     "print( 'value: ' + value.toString()); \n"
    ];
@@ -24,6 +28,6 @@ void  test_double( void)
 
 int  main( int argc, char *argv[])
 {
-   test_double();
+   test_float();
    return( 0);
 }

@@ -186,8 +186,8 @@ static struct
 
 static void   callIncludeJavaScriptMethods( MulleJS *self)
 {
-   unsigned int      n;
-   IMP               *imps;
+   unsigned int   n;
+   IMP            *imps;
 
    /*
     * call includeJavaScript on call categories in order of +load
@@ -226,6 +226,11 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 	_state = js_newstate( NULL, NULL, [cls isStrict] ? JS_STRICT : 0);
    J      = _state;
 
+   js_getglobal(J, "Object");
+   js_getproperty(J, -1, "prototype");
+   js_newuserdata( J, MULLEJS_TAG, self, 0);
+   js_setregistry(J, "MulleJS");
+
   // js_setregistry( J, "MulleJS");
    if( [cls includeBasicJavaScriptFunct])
    {
@@ -255,6 +260,9 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
       js_newcfunction(J, jsB_quit, "quit", 1);
       js_setglobal(J, "quit");
 #endif
+
+      // js_dostring(J, require_js);
+      js_dostring(J, stacktrace_js);
    }
 
    callIncludeJavaScriptMethods( self);
@@ -265,7 +273,7 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 
 - (BOOL) runScriptCString:(char *) s
 {
-   struct js_State       *J = _state;
+   struct js_State   *J = _state;
 
 	js_newarray(J);
 //	i = 0;
@@ -317,9 +325,9 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 - (void *) forward:(void *) param
 {
    assert( _objectTable); // window should not forward...
-   return( mulle_objc_object_inlinecall_variablemethodid( _objectTable,
-                                                          (mulle_objc_methodid_t) _cmd,
-                                                          param));
+   return( mulle_objc_object_call_variablemethodid_inline( _objectTable,
+                                                           (mulle_objc_methodid_t) _cmd,
+                                                           param));
 }
 
 @end

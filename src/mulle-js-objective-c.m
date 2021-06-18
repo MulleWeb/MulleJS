@@ -38,13 +38,14 @@
 #include "mulle-js-objective-c.h"
 
 #import "import-private.h"
+
 #import <MulleObjCValueFoundation/_MulleObjCConcreteNumber.h>
+
 #import "MulleJS.h"
 
 #include <string.h>
 #include <stdlib.h>
-
-
+#include <math.h>
 
 // Using the universe should be better if classes with deep inheritance and
 // multiple categories are called frequently. Hard to predict though.
@@ -194,8 +195,6 @@ enum MulleJSObjectCode
 
 #define ID_TAG        MULLE_JS_ID_USERDATA_TAG
 #define VOIDPTR_TAG   "void *"
-
-
 
 
 // taken and modified from jsValue.c#10
@@ -610,6 +609,24 @@ static int   build_argument( struct build_ctxt *ctxt)
    case _C_STRUCT_E :
       return( 0);
 
+   case _C_ARY_B : // untested
+      if( ! js_isarray( ctxt->J, ctxt->idx))
+         return( -1);
+
+      ctxt->type++;
+      n            = js_getlength( ctxt->J, ctxt->idx);
+
+      inferior     = *ctxt;
+      inferior.idx = -1;
+      for( i = 0; i < n; i++)
+      {
+         js_getindex( ctxt->J, ctxt->idx, i);  // push on stack
+         if( build_argument( &inferior))
+            return( -1);
+         js_pop( ctxt->J, 1);
+      }
+      return( 0);
+
    // {?=ffii}16
    // if we have an array
    case _C_STRUCT_B :
@@ -738,8 +755,8 @@ static void   push_object_js_value( js_State *J, id obj)
  * If we have a struct, we push it into an array.
  */
 static int   push_metaabi_return_value( char *type,
-                                           struct mulle_metaabi_reader *ap,
-                                           js_State *J)
+                                        struct mulle_metaabi_reader *ap,
+                                        js_State *J)
 {
    BOOL                 flag;
    char                 *s;
@@ -849,6 +866,29 @@ static int   push_metaabi_return_value( char *type,
       js_pushnumber( J, (double) d);
       return( 0);
 
+   case _C_ARY_B :
+      s = type + 1;
+      n = atoi( s);
+      while( *s >= '0' && *s <= '9')
+         ++s;
+
+      js_newarray( J);
+      for( i = 0; i < n; i++)
+      {
+         if( push_metaabi_return_value( s, ap, J))
+         {
+            js_pop( J, 2);  // pop undefined from push_meta call and array
+//            js_pop( J, 1);  // get rid off array
+            js_pushundefined( J);   // repush uindefined
+            return( -1);
+         }
+
+         js_setindex( J, -2, i);  // push on stack
+      }
+
+      // s = _mulle_objc_signature_supply_typeinfo( s, NULL, NULL);
+      return( 0);
+
    // we can just use the mulle_metaabi_functions to pull out the proper
    // values
    case _C_STRUCT_B :
@@ -863,14 +903,39 @@ static int   push_metaabi_return_value( char *type,
       {
          if( push_metaabi_return_value( s, ap, J))
          {
-            js_pop( J, 1);  // get rid off array
-            js_pushundefined( J);
+            js_pop( J, 2);  // pop undefined from push_meta call and array
+//            js_pop( J, 1);  // get rid off array
+            js_pushundefined( J);   // repush uindefined
             return( -1);
          }
 
          js_setindex( J, -2, i);  // push on stack
          ++i;
-         s = _mulle_objc_signature_supply_next_typeinfo( s, NULL);
+         s = _mulle_objc_signature_supply_typeinfo( s, NULL, NULL);
+      }
+      return( 0);
+
+   // we grab the first element and ignore the rest (what else ?)
+   case _C_UNION_B :
+      i = 0;
+      s = strchr( type, '=');
+      if( ! s)
+         s = type;
+
+      ++s;
+      while( *s != _C_UNION_E)
+      {
+         if( push_metaabi_return_value( s, ap, J))
+            return( -1);
+         if( i != 0)
+            js_pop( J, 1); // ignore everything but first
+         ++i;
+         s = _mulle_objc_signature_supply_typeinfo( s, NULL, NULL);
+      }
+      if( i == 0)
+      {
+         js_pushundefined( J);
+         return( -1);
       }
       return( 0);
 

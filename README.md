@@ -1,8 +1,7 @@
 # MulleJS
 
-#### 🙄 MulleJS does something
+#### 🔰 MulleJS is a JavaScript interpreter for Objective-C
 
-It works, often.
 
 
 ## Build

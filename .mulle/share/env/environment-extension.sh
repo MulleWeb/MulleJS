@@ -7,7 +7,7 @@ export MULLE_SDE_REFLECT_CALLBACKS="sourcetree:source"
 #
 # Used by `mulle-match find` to speed up the search.
 #
-export MULLE_MATCH_FILENAMES="config:*.h:*.inc:*.c:*.m:*.aam:*.plist:CMakeLists.txt:*.cmake"
+export MULLE_MATCH_FILENAMES="config:*.h:*.inc:*.c:*.m:*.aam:*.plist:*.strings:*.eomodeld:*.nib:*.xib:*.jpg:*.png:*.tiff:*.tif:*.svg:*.icns:*.snd:*.wav:CMakeLists.txt:*.cmake"
 
 
 #
@@ -23,22 +23,9 @@ export MULLE_MATCH_IGNORE_PATH=""
 
 
 #
-#
+# If you are really basing on MulleObjC you need this startup lib
 #
 export PREFERRED_STARTUP_LIBRARY="Foundation-startup"
-
-
-#
-# noob it up a little, to only have ObjC headers for
-# Foundation as the default
-#
-export MULLE_SOURCETREE_TO_C_INCLUDE_FILE="DISABLE"
-
-
-#
-#
-#
-export MULLE_SOURCETREE_TO_C_PRIVATEINCLUDE_FILE="DISABLE"
 
 
 #

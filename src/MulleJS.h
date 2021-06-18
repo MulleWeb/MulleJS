@@ -3,6 +3,10 @@
 //
 #import "import.h"
 
+#define MULLE_JS_VERSION	((0 << 20) | (1 << 8) | 0)
+
+#define MULLEJS_TAG   "MulleJS"
+
 
 @interface MulleJS : NSObject
 {
@@ -15,7 +19,9 @@
 - (BOOL) runScriptCString:(char *) s;
 - (BOOL) runScriptFileCString:(char *) filename;
 
-- (void) setObject:(id) object
-            forKey:(id <NSCopying>) key;
-
 @end
+
+
+@interface MulleJS( Forwarding) < NSMutableDictionary>
+@end
+
