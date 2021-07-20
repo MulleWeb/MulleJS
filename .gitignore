@@ -13,3 +13,7 @@ xcuserdata/
 xcshareddata/
 project.xcworkspace/
 MulleJS.sublime-workspace
+
+environment-host-*.sh
+environment-user-*.sh
+!environment-host-ci-*.sh
