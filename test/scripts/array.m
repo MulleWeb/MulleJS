@@ -15,7 +15,7 @@
 
 + (void) printArray:(NSArray *) value
 {
-   printf( "%s %s\n", __PRETTY_FUNCTION__, [value cStringDescription]);
+   printf( "%s %s\n", __PRETTY_FUNCTION__, [value UTF8String]);
 }
 
 @end
