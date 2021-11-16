@@ -16,14 +16,14 @@
 
 // You can tweak the following #include with these commands.
 // (Use 41572de3-5598-48b0-8378-fd4f9c771e05 instead of mujs if there are duplicate entries)
-//    remove:             `mulle-sourcetree mark mujs no-header`
+//    remove:             `mulle-sde dependency mark mujs no-header`
 //    rename:             `mulle-sde dependency|library set mujs include whatever.h`
-//    reorder:            `mulle-sourcetree move mujs <up|down>`
-//    toggle #include:    `mulle-sourcetree mark mujs [no-]import`
-//    toggle public:      `mulle-sourcetree mark mujs [no-]public`
-//    toggle optional:    `mulle-sourcetree mark mujs [no-]require`
-//    remove for platform:`mulle-sourcetree mark mujs no-platform-<uname>`
-//        (use mulle-sourcetree-to-c --unames for known values)
+//    reorder:            `mulle-sde dependency move mujs <up|down>`
+//    toggle #include:    `mulle-sde dependency mark mujs [no-]import`
+//    toggle public:      `mulle-sde dependency mark mujs [no-]public`
+//    toggle optional:    `mulle-sde dependency mark mujs [no-]require`
+//    remove for platform:`mulle-sde dependency mark mujs no-platform-<uname>`
+//        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <mujs.h>   // mujs
 
 #endif

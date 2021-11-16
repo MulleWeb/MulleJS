@@ -1,6 +1,8 @@
 cmake_minimum_required( VERSION 3.1)
 
 project( MulleJS C)
+add_definitions( -DMULLE_JS_EXTERN_GLOBAL=extern)
+
 
 
 ### mulle-sde environment
@@ -20,6 +22,10 @@ if( HEADERS_PHASE)
    install( FILES ${INSTALL_PUBLIC_HEADERS}  DESTINATION "include/${PROJECT_NAME}")
    install( FILES ${INSTALL_PRIVATE_HEADERS} DESTINATION "include/${PROJECT_NAME}/private")
    install( FILES ${CMAKE_INCLUDES}          DESTINATION "include/${PROJECT_NAME}/cmake")
+   # hopefully temporary fix for Objective-C
+   if( EXISTS "src/reflect/objc-loader.inc")
+      install( FILES src/reflect/objc-loader.inc DESTINATION "include/${PROJECT_NAME}")
+   endif()
 
    # short cut out
    if( NOT COMPILE_PHASE AND NOT LINK_PHASE)

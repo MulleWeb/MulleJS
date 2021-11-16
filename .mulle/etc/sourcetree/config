@@ -1,3 +1,4 @@
 craftinfo/mujs-craftinfo;local;no-delete,no-header,no-link,no-share,no-subproject,no-update;860edd49-a9e4-4462-aff8-fd0ede75d136;;;;;
 mujs;${MUJS_NODETYPE:-git};no-all-load,no-import,no-singlephase;41572de3-5598-48b0-8378-fd4f9c771e05;${MUJS_URL:-https://github.com/mulle-nat/mujs.git};${MUJS_BRANCH};${MUJS_TAG:-};;include=mujs.h
 MulleObjCStandardFoundation;${MULLE_OBJC_STANDARD_FOUNDATION_NODETYPE:-tar};no-singlephase;AC3AB00F-62D2-4DC7-9B8F-E05323BA30DD;${MULLE_OBJC_STANDARD_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleObjCStandardFoundation/archive/${MULLE_TAG}.tar.gz};${MULLE_OBJC_STANDARD_FOUNDATION_BRANCH};${MULLE_OBJC_STANDARD_FOUNDATION_TAG:-latest};;
+mulle-objc-list;${MULLE_OBJC_LIST_NODETYPE:-tar};no-all-load,no-bequeath,no-cmake-inherit,no-header,no-link;6CED497F-205F-4986-958F-24FAC37EC12B;${MULLE_OBJC_LIST_URL:-https://github.com/mulle-objc/mulle-objc-list/archive/${MULLE_TAG}.tar.gz};${MULLE_OBJC_LIST_BRANCH};${MULLE_OBJC_LIST_TAG:-latest};;

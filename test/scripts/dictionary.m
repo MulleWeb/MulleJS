@@ -15,7 +15,7 @@
 
 + (void) printDictionary:(NSDictionary *) value
 {
-   printf( "%s %s\n", __FUNCTION__, [value cStringDescription]);
+   printf( "%s %s\n", __FUNCTION__, [value UTF8String]);
 }
 
 

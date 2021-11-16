@@ -1167,7 +1167,7 @@ void   mulle_js_objc_getClass( js_State *J)
    Class   cls;
 
    s   = (char *) js_tostring( J, 1);
-   cls = MulleObjCLookupClassByName( s);
+   cls = MulleObjCLookupClassByNameUTF8String( s);
 
    js_getglobal( J, "Object");
    js_getproperty( J, -1, "prototype");
@@ -1184,7 +1184,7 @@ static void   mulle_js_objc_register_selector( js_State *J)
    SEL    sel;
 
    s   = (char *) js_tostring( J, 1);
-   sel = MulleObjCCreateSelector( s);
+   sel = MulleObjCCreateSelectorUTF8String( s);
    js_pushnumber( J, sel);
 }
 
