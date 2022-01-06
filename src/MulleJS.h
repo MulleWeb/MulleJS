@@ -3,7 +3,7 @@
 //
 #import "import.h"
 
-#define MULLE_JS_VERSION	((0 << 20) | (1 << 8) | 0)
+#define MULLE_JS_VERSION	((0 << 20) | (1 << 8) | 1)
 
 #define MULLEJS_TAG   "MulleJS"
 
