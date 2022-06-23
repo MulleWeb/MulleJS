@@ -14,3 +14,8 @@ To fetch and build everything say:
 ```
 mulle-sde craft
 ```
+
+
+### You are here
+
+![Overview](overview.dot.svg)

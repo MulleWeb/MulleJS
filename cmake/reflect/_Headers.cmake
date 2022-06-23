@@ -12,6 +12,7 @@ endif()
 
 set( INCLUDE_DIRS
 src
+src/generic
 src/reflect
 )
 
@@ -27,7 +28,7 @@ src/reflect/_MulleJS-include-private.h
 # contents selected with patternfile ??-header--private-generic-headers
 #
 set( PRIVATE_GENERIC_HEADERS
-src/import-private.h
+src/generic/import-private.h
 )
 
 #
@@ -44,7 +45,7 @@ src/reflect/_MulleJS-provide.h
 # contents selected with patternfile ??-header--public-generic-headers
 #
 set( PUBLIC_GENERIC_HEADERS
-src/import.h
+src/generic/import.h
 )
 
 #
@@ -54,6 +55,7 @@ set( PUBLIC_HEADERS
 src/MulleJS.h
 src/MulleObjCLoader+MulleJS.h
 src/mulle-js-objective-c.h
+src/reflect/_MulleJS-versioncheck.h
 src/version.h
 )
 

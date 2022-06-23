@@ -1,7 +1,6 @@
-cmake_minimum_required( VERSION 3.1)
+cmake_minimum_required( VERSION 3.15)
 
 project( MulleJS C)
-add_definitions( -DMULLE_JS_EXTERN_GLOBAL=extern)
 
 
 

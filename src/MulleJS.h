@@ -3,7 +3,7 @@
 //
 #import "import.h"
 
-#define MULLE_JS_VERSION	((0 << 20) | (1 << 8) | 1)
+#define MULLE_JS_VERSION	((0 << 20) | (1 << 8) | 2)
 
 #define MULLEJS_TAG   "MulleJS"
 
@@ -24,4 +24,11 @@
 
 @interface MulleJS( Forwarding) < NSMutableDictionary>
 @end
+
+
+#ifdef __has_include
+# if __has_include( "_MulleJS-versioncheck.h")
+#  include "_MulleJS-versioncheck.h"
+# endif
+#endif
 

@@ -17,3 +17,5 @@ MulleJS.sublime-workspace
 environment-host-*.sh
 environment-user-*.sh
 !environment-host-ci-*.sh
+.mulle-make-build-dir
+version.old
