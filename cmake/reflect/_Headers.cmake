@@ -29,6 +29,7 @@ src/reflect/_MulleJS-include-private.h
 #
 set( PRIVATE_GENERIC_HEADERS
 src/generic/import-private.h
+src/import-private.h
 )
 
 #
@@ -46,6 +47,7 @@ src/reflect/_MulleJS-provide.h
 #
 set( PUBLIC_GENERIC_HEADERS
 src/generic/import.h
+src/import.h
 )
 
 #

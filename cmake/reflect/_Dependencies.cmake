@@ -15,6 +15,7 @@ endif()
 # Generated from sourcetree: 41572de3-5598-48b0-8378-fd4f9c771e05;mujs;no-all-load,no-import,no-singlephase;
 # Disable with : `mulle-sourcetree mark mujs no-link`
 # Disable for this platform: `mulle-sourcetree mark mujs no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark mujs no-cmake-sdk-<name>`
 #
 if( NOT MUJS_LIBRARY)
    find_library( MUJS_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}mujs${CMAKE_STATIC_LIBRARY_SUFFIX} mujs NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -86,6 +87,7 @@ endif()
 # Generated from sourcetree: AC3AB00F-62D2-4DC7-9B8F-E05323BA30DD;MulleObjCStandardFoundation;no-singlephase;
 # Disable with : `mulle-sourcetree mark MulleObjCStandardFoundation no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleObjCStandardFoundation no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark MulleObjCStandardFoundation no-cmake-sdk-<name>`
 #
 if( NOT MULLE_OBJC_STANDARD_FOUNDATION_LIBRARY)
    find_library( MULLE_OBJC_STANDARD_FOUNDATION_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjCStandardFoundation${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjCStandardFoundation${CMAKE_STATIC_LIBRARY_SUFFIX} MulleObjCStandardFoundation NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)

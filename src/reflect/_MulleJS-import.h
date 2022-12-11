@@ -13,13 +13,13 @@
 
 // You can tweak the following #import with these commands.
 // (Use AC3AB00F-62D2-4DC7-9B8F-E05323BA30DD instead of MulleObjCStandardFoundation if there are duplicate entries)
-//    remove:             `mulle-sde dependency mark MulleObjCStandardFoundation no-header`
-//    rename:             `mulle-sde dependency|library set MulleObjCStandardFoundation include whatever.h`
-//    reorder:            `mulle-sde dependency move MulleObjCStandardFoundation <up|down>`
+//    remove #import: : `mulle-sde dependency mark MulleObjCStandardFoundation no-header`
+//    rename:              `mulle-sde dependency|library set MulleObjCStandardFoundation include whatever.h`
+//    reorder:             `mulle-sde dependency move MulleObjCStandardFoundation <up|down>`
 //    toggle #import:     `mulle-sde dependency mark MulleObjCStandardFoundation [no-]import`
-//    toggle public:      `mulle-sde dependency mark MulleObjCStandardFoundation [no-]public`
-//    toggle optional:    `mulle-sde dependency mark MulleObjCStandardFoundation [no-]require`
-//    remove for platform:`mulle-sde dependency mark MulleObjCStandardFoundation no-platform-<uname>`
+//    toggle public:       `mulle-sde dependency mark MulleObjCStandardFoundation [no-]public`
+//    toggle optional:     `mulle-sde dependency mark MulleObjCStandardFoundation [no-]require`
+//    remove for platform: `mulle-sde dependency mark MulleObjCStandardFoundation no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleObjCStandardFoundation/MulleObjCStandardFoundation.h>   // MulleObjCStandardFoundation
 
