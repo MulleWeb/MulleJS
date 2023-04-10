@@ -19,3 +19,5 @@ environment-user-*.sh
 !environment-host-ci-*.sh
 .mulle-make-build-dir
 version.old
+wilted/
+MulleJS.xcodeproj/

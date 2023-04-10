@@ -1,0 +1,38 @@
+{
+   project =
+   {
+      description="🔰 MulleJS is a JavaScript interpreter for Objective-C";
+      domain="github";
+      name="MulleJS";
+      user="MulleWeb";
+      repo="MulleJS";
+      homepage="https://github.com/MulleWeb/MulleJS";
+      license="UNLICENSED"
+   };
+   dependencies =
+   (
+      {
+         domain="github";
+         name="mujs";
+         repo="mujs";
+         url="https://github.com/mulle-nat/mujs";
+         user="mulle-nat";
+      },
+      {
+         description="🛸 MulleFoundationBase does something";
+         domain="github";
+         name="MulleFoundationBase";
+         repo="MulleFoundationBase";
+         url="https://github.com/MulleFoundation/MulleFoundationBase";
+         user="MulleFoundation";
+      },
+      {
+         description="📒 Lists mulle-objc runtime information contained in executables.";
+         domain="github";
+         name="mulle-objc-list";
+         repo="mulle-objc-list";
+         url="https://github.com/mulle-objc/mulle-objc-list";
+         user="mulle-objc";
+      }
+   )
+}
