@@ -17,39 +17,21 @@ export MUJS_BRANCH="prerelease"
 
 
 #
-# MulleObjCStandardFoundation nodetype: ${MULLE_OBJC_STANDARD_FOUNDATION_NODETYPE:-tar}
+# MulleFoundationBase nodetype: ${MULLE_FOUNDATION_BASE_NODETYPE:-git}
 #
-export MULLE_OBJC_STANDARD_FOUNDATION_NODETYPE="git"
+export MULLE_FOUNDATION_BASE_NODETYPE="git"
 
 
 #
-# MulleObjCStandardFoundation url: ${MULLE_OBJC_STANDARD_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleObjCStandardFoundation/archive/${MULLE_TAG}.tar.gz}
+# MulleFoundationBase url: ${MULLE_FOUNDATION_BASE_URL:-https://github.com/MulleFoundation/MulleFoundationBase.git}
 #
-export MULLE_OBJC_STANDARD_FOUNDATION_URL="https://github.com/MulleFoundation/MulleObjCStandardFoundation.git"
+export MULLE_FOUNDATION_BASE_URL="https://github.com/MulleFoundation/MulleFoundationBase.git"
 
 
 #
-# MulleObjCStandardFoundation branch: ${MULLE_OBJC_STANDARD_FOUNDATION_BRANCH}
+# MulleFoundationBase branch: ${MULLE_FOUNDATION_BASE_BRANCH}
 #
-export MULLE_OBJC_STANDARD_FOUNDATION_BRANCH="prerelease"
-
-
-#
-# MulleObjCTimeFoundation nodetype: ${MULLE_OBJC_TIME_FOUNDATION_NODETYPE:-tar}
-#
-export MULLE_OBJC_TIME_FOUNDATION_NODETYPE="git"
-
-
-#
-# MulleObjCTimeFoundation url: ${MULLE_OBJC_TIME_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleObjCTimeFoundation/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_OBJC_TIME_FOUNDATION_URL="https://github.com/MulleFoundation/MulleObjCTimeFoundation.git"
-
-
-#
-# MulleObjCTimeFoundation branch: ${MULLE_OBJC_TIME_FOUNDATION_BRANCH}
-#
-export MULLE_OBJC_TIME_FOUNDATION_BRANCH="prerelease"
+export MULLE_FOUNDATION_BASE_BRANCH="prerelease"
 
 
 #
@@ -71,327 +53,261 @@ export MULLE_OBJC_BRANCH="prerelease"
 
 
 #
-# mulle-objc-debug nodetype: ${MULLE_OBJC_DEBUG_NODETYPE:-tar}
+# mulle-objc-runtime nodetype: ${MULLE__OBJC__RUNTIME_NODETYPE:-tar}
 #
-export MULLE_OBJC_DEBUG_NODETYPE="git"
+export MULLE__OBJC__RUNTIME_NODETYPE="git"
 
 
 #
-# mulle-objc-debug url: ${MULLE_OBJC_DEBUG_URL:-https://github.com/mulle-objc/mulle-objc-debug/archive/${MULLE_TAG}.tar.gz}
+# mulle-objc-runtime url: ${MULLE__OBJC__RUNTIME_URL:-https://github.com/mulle-objc/mulle-objc-runtime/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_OBJC_DEBUG_URL="https://github.com/mulle-objc/mulle-objc-debug.git"
+export MULLE__OBJC__RUNTIME_URL="https://github.com/mulle-objc/mulle-objc-runtime.git"
 
 
 #
-# mulle-objc-debug branch: ${MULLE_OBJC_DEBUG_BRANCH}
+# mulle-objc-runtime branch: ${MULLE__OBJC__RUNTIME_BRANCH}
 #
-export MULLE_OBJC_DEBUG_BRANCH="prerelease"
+export MULLE__OBJC__RUNTIME_BRANCH="prerelease"
 
 
 #
-# mulle-objc-runtime nodetype: ${MULLE_OBJC_RUNTIME_NODETYPE:-tar}
+# mulle-core nodetype: ${MULLE__CORE_NODETYPE:-git}
 #
-export MULLE_OBJC_RUNTIME_NODETYPE="git"
+export MULLE__CORE_NODETYPE="git"
 
 
 #
-# mulle-objc-runtime url: ${MULLE_OBJC_RUNTIME_URL:-https://github.com/mulle-objc/mulle-objc-runtime/archive/${MULLE_TAG}.tar.gz}
+# mulle-core url: ${MULLE__CORE_URL:-https://github.com/mulle-core/mulle-core/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_OBJC_RUNTIME_URL="https://github.com/mulle-objc/mulle-objc-runtime.git"
+export MULLE__CORE_URL="https://github.com/mulle-core/mulle-core.git"
 
 
 #
-# mulle-objc-runtime branch: ${MULLE_OBJC_RUNTIME_BRANCH}
+# mulle-core branch: ${MULLE__CORE_BRANCH}
 #
-export MULLE_OBJC_RUNTIME_BRANCH="prerelease"
+export MULLE__CORE_BRANCH="prerelease"
 
 
 #
-# mulle-concurrent nodetype: ${MULLE_CONCURRENT_NODETYPE:-tar}
+# src/mulle-c11 branch: ${MULLE__C11_BRANCH:-*}
 #
-export MULLE_CONCURRENT_NODETYPE="git"
+export MULLE__C11_BRANCH="prerelease"
 
 
 #
-# mulle-concurrent url: ${MULLE_CONCURRENT_URL:-https://github.com/mulle-concurrent/mulle-concurrent/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-allocator branch: ${MULLE__ALLOCATOR_BRANCH:-*}
 #
-export MULLE_CONCURRENT_URL="https://github.com/mulle-concurrent/mulle-concurrent.git"
+export MULLE__ALLOCATOR_BRANCH="prerelease"
 
 
 #
-# mulle-concurrent branch: ${MULLE_CONCURRENT_BRANCH}
+# src/mulle-buffer branch: ${MULLE__BUFFER_BRANCH:-*}
 #
-export MULLE_CONCURRENT_BRANCH="prerelease"
+export MULLE__BUFFER_BRANCH="prerelease"
 
 
 #
-# mulle-aba nodetype: ${MULLE_ABA_NODETYPE:-tar}
+# src/mulle-container branch: ${MULLE__CONTAINER_BRANCH:-*}
 #
-export MULLE_ABA_NODETYPE="git"
+export MULLE__CONTAINER_BRANCH="prerelease"
 
 
 #
-# mulle-aba url: ${MULLE_ABA_URL:-https://github.com/mulle-concurrent/mulle-aba/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-data branch: ${MULLE__DATA_BRANCH:-*}
 #
-export MULLE_ABA_URL="https://github.com/mulle-concurrent/mulle-aba.git"
+export MULLE__DATA_BRANCH="prerelease"
 
 
 #
-# mulle-aba branch: ${MULLE_ABA_BRANCH}
+# src/mulle-http branch: ${MULLE__HTTP_BRANCH:-*}
 #
-export MULLE_ABA_BRANCH="prerelease"
+export MULLE__HTTP_BRANCH="prerelease"
 
 
 #
-# mulle-allocator nodetype: ${MULLE_ALLOCATOR_NODETYPE:-tar}
+# src/mulle-slug branch: ${MULLE__SLUG_BRANCH:-*}
 #
-export MULLE_ALLOCATOR_NODETYPE="git"
+export MULLE__SLUG_BRANCH="prerelease"
 
 
 #
-# mulle-allocator url: ${MULLE_ALLOCATOR_URL:-https://github.com/mulle-c/mulle-allocator/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-unicode branch: ${MULLE__UNICODE_BRANCH:-*}
 #
-export MULLE_ALLOCATOR_URL="https://github.com/mulle-c/mulle-allocator.git"
+export MULLE__UNICODE_BRANCH="prerelease"
 
 
 #
-# mulle-allocator branch: ${MULLE_ALLOCATOR_BRANCH}
+# src/mulle-url branch: ${MULLE__URL_BRANCH:-*}
 #
-export MULLE_ALLOCATOR_BRANCH="prerelease"
+export MULLE__URL_BRANCH="prerelease"
 
 
 #
-# mulle-c11 nodetype: ${MULLE_C11_NODETYPE:-tar}
+# src/mulle-utf branch: ${MULLE__UTF_BRANCH:-*}
 #
-export MULLE_C11_NODETYPE="git"
+export MULLE__UTF_BRANCH="prerelease"
 
 
 #
-# mulle-c11 url: ${MULLE_C11_URL:-https://github.com/mulle-c/mulle-c11/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-vararg branch: ${MULLE__VARARG_BRANCH:-*}
 #
-export MULLE_C11_URL="https://github.com/mulle-c/mulle-c11.git"
+export MULLE__VARARG_BRANCH="prerelease"
 
 
 #
-# mulle-c11 branch: ${MULLE_C11_BRANCH}
+# src/mulle-thread branch: ${MULLE__THREAD_BRANCH:-*}
 #
-export MULLE_C11_BRANCH="prerelease"
+export MULLE__THREAD_BRANCH="prerelease"
 
 
 #
-# mulle-thread nodetype: ${MULLE_THREAD_NODETYPE:-tar}
+# src/mulle-aba branch: ${MULLE__ABA_BRANCH:-*}
 #
-export MULLE_THREAD_NODETYPE="git"
+export MULLE__ABA_BRANCH="prerelease"
 
 
 #
-# mulle-thread url: ${MULLE_THREAD_URL:-https://github.com/mulle-concurrent/mulle-thread/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-concurrent branch: ${MULLE__CONCURRENT_BRANCH:-*}
 #
-export MULLE_THREAD_URL="https://github.com/mulle-concurrent/mulle-thread.git"
+export MULLE__CONCURRENT_BRANCH="prerelease"
 
 
 #
-# mulle-thread branch: ${MULLE_THREAD_BRANCH}
+# src/mulle-fifo branch: ${MULLE__FIFO_BRANCH:-*}
 #
-export MULLE_THREAD_BRANCH="prerelease"
+export MULLE__FIFO_BRANCH="prerelease"
 
 
 #
-# mulle-vararg nodetype: ${MULLE_VARARG_NODETYPE:-tar}
+# src/mulle-multififo branch: ${MULLE__MULTIFIFO_BRANCH:-*}
 #
-export MULLE_VARARG_NODETYPE="git"
+export MULLE__MULTIFIFO_BRANCH="prerelease"
 
 
 #
-# mulle-vararg url: ${MULLE_VARARG_URL:-https://github.com/mulle-c/mulle-vararg/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-mmap branch: ${MULLE__MMAP_BRANCH:-*}
 #
-export MULLE_VARARG_URL="https://github.com/mulle-c/mulle-vararg.git"
+export MULLE__MMAP_BRANCH="prerelease"
 
 
 #
-# mulle-vararg branch: ${MULLE_VARARG_BRANCH}
+# src/mulle-stacktrace branch: ${MULLE__STACKTRACE_BRANCH:-*}
 #
-export MULLE_VARARG_BRANCH="prerelease"
+export MULLE__STACKTRACE_BRANCH="prerelease"
 
 
 #
-# mulle-atinit nodetype: ${MULLE_ATINIT_NODETYPE:-tar}
+# src/mulle-time branch: ${MULLE__TIME_BRANCH:-*}
 #
-export MULLE_ATINIT_NODETYPE="git"
+export MULLE__TIME_BRANCH="prerelease"
 
 
 #
-# mulle-atinit url: ${MULLE_ATINIT_URL:-https://github.com/mulle-core/mulle-atinit/archive/${MULLE_TAG}.tar.gz}
+# src/mulle-dlfcn branch: ${MULLE__DLFCN_BRANCH:-*}
 #
-export MULLE_ATINIT_URL="https://github.com/mulle-core/mulle-atinit.git"
+export MULLE__DLFCN_BRANCH="prerelease"
 
 
 #
-# mulle-atinit branch: ${MULLE_ATINIT_BRANCH}
+# src/mulle-sprintf branch: ${MULLE__SPRINTF_BRANCH:-*}
 #
-export MULLE_ATINIT_BRANCH="prerelease"
+export MULLE__SPRINTF_BRANCH="prerelease"
 
 
 #
-# mulle-dlfcn nodetype: ${MULLE_DLFCN_NODETYPE:-tar}
+# src/mulle-fprintf branch: ${MULLE__FPRINTF_BRANCH:-*}
 #
-export MULLE_DLFCN_NODETYPE="git"
+export MULLE__FPRINTF_BRANCH="prerelease"
 
 
 #
-# mulle-dlfcn url: ${MULLE_DLFCN_URL:-https://github.com/mulle-core/mulle-dlfcn/archive/${MULLE_TAG}.tar.gz}
+# mulle-atinit nodetype: ${MULLE__ATINIT_NODETYPE:-tar}
 #
-export MULLE_DLFCN_URL="https://github.com/mulle-core/mulle-dlfcn.git"
+export MULLE__ATINIT_NODETYPE="git"
 
 
 #
-# mulle-dlfcn branch: ${MULLE_DLFCN_BRANCH}
+# mulle-atinit url: ${MULLE__ATINIT_URL:-https://github.com/mulle-core/mulle-atinit/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_DLFCN_BRANCH="prerelease"
+export MULLE__ATINIT_URL="https://github.com/mulle-core/mulle-atinit.git"
 
 
 #
-# dlfcn-win32 nodetype: ${DLFCN_WIN32_NODETYPE:-tar}
+# mulle-atinit branch: ${MULLE__ATINIT_BRANCH}
 #
-export DLFCN_WIN32_NODETYPE="git"
+export MULLE__ATINIT_BRANCH="prerelease"
 
 
 #
-# dlfcn-win32 url: ${DLFCN_WIN32_URL:-https://github.com/mulle-core/dlfcn-win32/archive/refs/tags/${MULLE_TAG}.tar.gz}
+# mulle-atexit nodetype: ${MULLE__ATEXIT_NODETYPE:-tar}
 #
-export DLFCN_WIN32_URL="https://github.com/mulle-core/dlfcn-win32.git"
+export MULLE__ATEXIT_NODETYPE="git"
 
 
 #
-# dlfcn-win32 branch: ${DLFCN_WIN32_BRANCH}
+# mulle-atexit url: ${MULLE__ATEXIT_URL:-https://github.com/mulle-core/mulle-atexit/archive/${MULLE_TAG}.tar.gz}
 #
-export DLFCN_WIN32_BRANCH="prerelease"
+export MULLE__ATEXIT_URL="https://github.com/mulle-core/mulle-atexit.git"
 
 
 #
-# mulle-atexit nodetype: ${MULLE_ATEXIT_NODETYPE:-tar}
+# mulle-atexit branch: ${MULLE__ATEXIT_BRANCH}
 #
-export MULLE_ATEXIT_NODETYPE="git"
+export MULLE__ATEXIT_BRANCH="prerelease"
 
 
 #
-# mulle-atexit url: ${MULLE_ATEXIT_URL:-https://github.com/mulle-core/mulle-atexit/archive/${MULLE_TAG}.tar.gz}
+# mulle-objc-debug nodetype: ${MULLE__OBJC__DEBUG_NODETYPE:-git}
 #
-export MULLE_ATEXIT_URL="https://github.com/mulle-core/mulle-atexit.git"
+export MULLE__OBJC__DEBUG_NODETYPE="git"
 
 
 #
-# mulle-atexit branch: ${MULLE_ATEXIT_BRANCH}
+# mulle-objc-debug url: ${MULLE__OBJC__DEBUG_URL:-https://github.com/mulle-objc/mulle-objc-debug/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_ATEXIT_BRANCH="prerelease"
+export MULLE__OBJC__DEBUG_URL="https://github.com/mulle-objc/mulle-objc-debug.git"
 
 
 #
-# mulle-data nodetype: ${MULLE_DATA_NODETYPE:-tar}
+# mulle-objc-debug branch: ${MULLE__OBJC__DEBUG_BRANCH}
 #
-export MULLE_DATA_NODETYPE="git"
+export MULLE__OBJC__DEBUG_BRANCH="prerelease"
 
 
 #
-# mulle-data url: ${MULLE_DATA_URL:-https://github.com/mulle-c/mulle-data/archive/${MULLE_TAG}.tar.gz}
+# mulle-objc-cc nodetype: ${MULLE__OBJC__CC_NODETYPE:-tar}
 #
-export MULLE_DATA_URL="https://github.com/mulle-c/mulle-data.git"
+export MULLE__OBJC__CC_NODETYPE="git"
 
 
 #
-# mulle-data branch: ${MULLE_DATA_BRANCH}
+# mulle-objc-cc url: ${MULLE__OBJC__CC_URL:-https://github.com/mulle-cc/mulle-objc-cc/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_DATA_BRANCH="prerelease"
+export MULLE__OBJC__CC_URL="https://github.com/mulle-cc/mulle-objc-cc.git"
 
 
 #
-# mulle-fprintf nodetype: ${MULLE_FPRINTF_NODETYPE:-tar}
+# mulle-objc-cc branch: ${MULLE__OBJC__CC_BRANCH}
 #
-export MULLE_FPRINTF_NODETYPE="git"
+export MULLE__OBJC__CC_BRANCH="prerelease"
 
 
 #
-# mulle-fprintf url: ${MULLE_FPRINTF_URL:-https://github.com/mulle-core/mulle-fprintf/archive/${MULLE_TAG}.tar.gz}
+# mulle-objc-list nodetype: ${MULLE__OBJC__LIST_NODETYPE:-tar}
 #
-export MULLE_FPRINTF_URL="https://github.com/mulle-core/mulle-fprintf.git"
+export MULLE__OBJC__LIST_NODETYPE="git"
 
 
 #
-# mulle-fprintf branch: ${MULLE_FPRINTF_BRANCH}
+# mulle-objc-list url: ${MULLE__OBJC__LIST_URL:-https://github.com/mulle-objc/mulle-objc-list/archive/${MULLE_TAG}.tar.gz}
 #
-export MULLE_FPRINTF_BRANCH="prerelease"
+export MULLE__OBJC__LIST_URL="https://github.com/mulle-objc/mulle-objc-list.git"
 
 
 #
-# mulle-sprintf nodetype: ${MULLE_SPRINTF_NODETYPE:-tar}
+# mulle-objc-list branch: ${MULLE__OBJC__LIST_BRANCH}
 #
-export MULLE_SPRINTF_NODETYPE="git"
-
-
-#
-# mulle-sprintf url: ${MULLE_SPRINTF_URL:-https://github.com/mulle-core/mulle-sprintf/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_SPRINTF_URL="https://github.com/mulle-core/mulle-sprintf.git"
-
-
-#
-# mulle-sprintf branch: ${MULLE_SPRINTF_BRANCH}
-#
-export MULLE_SPRINTF_BRANCH="prerelease"
-
-
-#
-# mulle-buffer nodetype: ${MULLE_BUFFER_NODETYPE:-tar}
-#
-export MULLE_BUFFER_NODETYPE="git"
-
-
-#
-# mulle-buffer url: ${MULLE_BUFFER_URL:-https://github.com/mulle-c/mulle-buffer/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_BUFFER_URL="https://github.com/mulle-c/mulle-buffer.git"
-
-
-#
-# mulle-buffer branch: ${MULLE_BUFFER_BRANCH}
-#
-export MULLE_BUFFER_BRANCH="prerelease"
-
-
-#
-# mulle-utf nodetype: ${MULLE_UTF_NODETYPE:-tar}
-#
-export MULLE_UTF_NODETYPE="git"
-
-
-#
-# mulle-utf url: ${MULLE_UTF_URL:-https://github.com/mulle-c/mulle-utf/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_UTF_URL="https://github.com/mulle-c/mulle-utf.git"
-
-
-#
-# mulle-utf branch: ${MULLE_UTF_BRANCH}
-#
-export MULLE_UTF_BRANCH="prerelease"
-
-
-#
-# mulle-container nodetype: ${MULLE_CONTAINER_NODETYPE:-tar}
-#
-export MULLE_CONTAINER_NODETYPE="git"
-
-
-#
-# mulle-container url: ${MULLE_CONTAINER_URL:-https://github.com/mulle-c/mulle-container/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_CONTAINER_URL="https://github.com/mulle-c/mulle-container.git"
-
-
-#
-# mulle-container branch: ${MULLE_CONTAINER_BRANCH}
-#
-export MULLE_CONTAINER_BRANCH="prerelease"
+export MULLE__OBJC__LIST_BRANCH="prerelease"
 
 
 #
@@ -410,95 +326,5 @@ export MULLE_OBJC_LIST_URL="https://github.com/mulle-objc/mulle-objc-list.git"
 # mulle-objc-list branch: ${MULLE_OBJC_LIST_BRANCH}
 #
 export MULLE_OBJC_LIST_BRANCH="prerelease"
-
-
-#
-# mulle-multififo nodetype: ${MULLE_MULTIFIFO_NODETYPE:-tar}
-#
-export MULLE_MULTIFIFO_NODETYPE="git"
-
-
-#
-# mulle-multififo url: ${MULLE_MULTIFIFO_URL:-https://github.com/mulle-concurrent/mulle-multififo/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_MULTIFIFO_URL="https://github.com/mulle-concurrent/mulle-multififo.git"
-
-
-#
-# mulle-multififo branch: ${MULLE_MULTIFIFO_BRANCH}
-#
-export MULLE_MULTIFIFO_BRANCH="prerelease"
-
-
-#
-# mulle-time nodetype: ${MULLE_TIME_NODETYPE:-tar}
-#
-export MULLE_TIME_NODETYPE="git"
-
-
-#
-# mulle-time url: ${MULLE_TIME_URL:-https://github.com/mulle-core/mulle-time/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_TIME_URL="https://github.com/mulle-core/mulle-time.git"
-
-
-#
-# mulle-time branch: ${MULLE_TIME_BRANCH}
-#
-export MULLE_TIME_BRANCH="prerelease"
-
-
-#
-# MulleObjCValueFoundation nodetype: ${MULLE_OBJC_VALUE_FOUNDATION_NODETYPE:-tar}
-#
-export MULLE_OBJC_VALUE_FOUNDATION_NODETYPE="git"
-
-
-#
-# MulleObjCValueFoundation url: ${MULLE_OBJC_VALUE_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleObjCValueFoundation/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_OBJC_VALUE_FOUNDATION_URL="https://github.com/MulleFoundation/MulleObjCValueFoundation.git"
-
-
-#
-# MulleObjCValueFoundation branch: ${MULLE_OBJC_VALUE_FOUNDATION_BRANCH}
-#
-export MULLE_OBJC_VALUE_FOUNDATION_BRANCH="prerelease"
-
-
-#
-# MulleObjCContainerFoundation nodetype: ${MULLE_OBJC_CONTAINER_FOUNDATION_NODETYPE:-tar}
-#
-export MULLE_OBJC_CONTAINER_FOUNDATION_NODETYPE="git"
-
-
-#
-# MulleObjCContainerFoundation url: ${MULLE_OBJC_CONTAINER_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleObjCContainerFoundation/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_OBJC_CONTAINER_FOUNDATION_URL="https://github.com/MulleFoundation/MulleObjCContainerFoundation.git"
-
-
-#
-# MulleObjCContainerFoundation branch: ${MULLE_OBJC_CONTAINER_FOUNDATION_BRANCH}
-#
-export MULLE_OBJC_CONTAINER_FOUNDATION_BRANCH="prerelease"
-
-
-#
-# mulle-unicode nodetype: ${MULLE_UNICODE_NODETYPE:-tar}
-#
-export MULLE_UNICODE_NODETYPE="git"
-
-
-#
-# mulle-unicode url: ${MULLE_UNICODE_URL:-https://github.com/mulle-c/mulle-unicode/archive/${MULLE_TAG}.tar.gz}
-#
-export MULLE_UNICODE_URL="https://github.com/mulle-c/mulle-unicode.git"
-
-
-#
-# mulle-unicode branch: ${MULLE_UNICODE_BRANCH}
-#
-export MULLE_UNICODE_BRANCH="prerelease"
 
 

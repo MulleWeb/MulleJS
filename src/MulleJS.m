@@ -216,7 +216,6 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 
 - (instancetype) init
 {
-   MulleJS           *js;
    struct js_State   *J;
    Class             cls;
 

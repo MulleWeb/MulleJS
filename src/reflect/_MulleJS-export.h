@@ -9,4 +9,11 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
+#ifndef mulle_j_s_export_h__
+#define mulle_j_s_export_h__
+
+
 #import "MulleObjCLoader+MulleJS.h"
+
+
+#endif

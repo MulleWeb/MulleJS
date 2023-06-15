@@ -9,5 +9,12 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
+#ifndef mulle_j_s_provide_h__
+#define mulle_j_s_provide_h__
+
+
 #include "mulle-js-objective-c.h"
 #include "version.h"
+
+
+#endif

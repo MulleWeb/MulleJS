@@ -685,7 +685,7 @@ static int   build_argument( struct build_ctxt *ctxt)
  */
 static void   push_object_js_value( js_State *J, id obj)
 {
-   int   i, n;
+   int   i;
    id    key;
    id    value;
 
@@ -758,12 +758,10 @@ static int   push_metaabi_return_value( char *type,
                                         struct mulle_metaabi_reader *ap,
                                         js_State *J)
 {
-   BOOL                 flag;
    char                 *s;
    double               d;
    id                   obj;
    int                  i, n;
-   int32_t              i32;
    long                 l;
    long long            ll;
    unsigned int         u;
@@ -822,33 +820,33 @@ static int   push_metaabi_return_value( char *type,
       return( 0);
 
    case _C_LNG_LNG  :
-      l = mulle_metaabi_next_integer( *ap, long long);
-      js_pushnumber( J, (double) l);
+      ll = mulle_metaabi_next_integer( *ap, long long);
+      js_pushnumber( J, (double) ll);
       return( 0);
 
    case _C_UCHR  :
-      i = mulle_metaabi_next_unsignedchar( *ap);
-      js_pushnumber( J, (double) i);
+      u = mulle_metaabi_next_unsignedchar( *ap);
+      js_pushnumber( J, (double) u);
       return( 0);
 
    case _C_USHT  :
-      i = mulle_metaabi_next_unsignedshort( *ap);
-      js_pushnumber( J, (double) i);
+      u = mulle_metaabi_next_unsignedshort( *ap);
+      js_pushnumber( J, (double) u);
       return( 0);
 
    case _C_UINT  :
-      i = mulle_metaabi_next_unsignedint( *ap);
-      js_pushnumber( J, (double) i);
+      u = mulle_metaabi_next_unsignedint( *ap);
+      js_pushnumber( J, (double) u);
       return( 0);
 
    case _C_ULNG  :
-      l = mulle_metaabi_next_unsignedlong( *ap);
-      js_pushnumber( J, (double) l);
+      ul = mulle_metaabi_next_unsignedlong( *ap);
+      js_pushnumber( J, (double) ul);
       return( 0);
 
    case _C_ULNG_LNG  :
-      l = mulle_metaabi_next_unsignedlonglong( *ap);
-      js_pushnumber( J, (double) l);
+      ull = mulle_metaabi_next_unsignedlonglong( *ap);
+      js_pushnumber( J, (double) ull);
       return( 0);
 
    case _C_FLT  :
@@ -1007,7 +1005,6 @@ void   mulle_js_objc_call( js_State *J)
    enum mulle_metaabi_param                paramKind;
    enum mulle_metaabi_param                rvalKind;
    id                                      obj;
-   int                                     idx;
    SEL                                     sel;
    size_t                                  size;
    struct _mulle_objc_class                *cls;
@@ -1023,8 +1020,6 @@ void   mulle_js_objc_call( js_State *J)
    struct mulle_objc_typeinfo              rvalInfo;
    void                                    *param;
    void                                    *rval;
-   double                                  d;
-   char                                    *s;
 
    //
    // it's not Objective-C where we can return nil, we return
