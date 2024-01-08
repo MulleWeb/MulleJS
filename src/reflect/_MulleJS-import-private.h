@@ -11,9 +11,3 @@
  *
  */
 /* no headers */
-
-#ifdef __has_include
-# if __has_include( "_MulleJS-include-private.h")
-#  include "_MulleJS-include-private.h"
-# endif
-#endif

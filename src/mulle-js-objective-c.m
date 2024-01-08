@@ -1051,7 +1051,7 @@ void   mulle_js_objc_call( js_State *J)
     * search through the class to find the actually used method
     * and extract its descriptor
     */
-   if( ! _mulle_objc_universe_lookup_varyingsignaturedescriptor( universe, sel))
+   if( ! _mulle_objc_universe_lookup_varyingtypedescriptor( universe, sel))
       goto found;
 #endif
    method = mulle_objc_class_defaultsearch_method( cls, sel);

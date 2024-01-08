@@ -2,13 +2,13 @@
 
 #### 🔰 MulleJS is a JavaScript interpreter for Objective-C
 
-
 This is experimental.
+
 
 
 | Release Version                                       | Release Notes
 |-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag//MulleJS.svg?branch=release) [![Build Status](https://github.com//MulleJS/workflows/CI/badge.svg?branch=release)](//github.com//MulleJS/actions)| [RELEASENOTES](RELEASENOTES.md) |
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/MulleWeb/MulleJS.svg?branch=release) [![Build Status](https://github.com/MulleWeb/MulleJS/workflows/CI/badge.svg?branch=release)](//github.com/MulleWeb/MulleJS/actions) | [RELEASENOTES](RELEASENOTES.md) |
 
 
 
@@ -17,14 +17,9 @@ This is experimental.
 
 
 
-## Overview
+### You are here
+
 ![Overview](overview.dot.svg)
-
-| Requirement                                  | Description
-|----------------------------------------------|-----------------------
-| [mujs](https://github.com/mulle-nat/mujs)             | 
-| [MulleFoundationBase](https://github.com/MulleFoundation/MulleFoundationBase)             | 🛸 MulleFoundationBase does something
-| [mulle-objc-list](https://github.com/mulle-objc/mulle-objc-list)             | 📒 Lists mulle-objc runtime information contained in executables.
 
 
 ## Add
@@ -48,10 +43,17 @@ mulle-sde install --prefix /usr/local \
 
 ### Manual Installation
 
-Install the [requirements](#Overview) and then install
-**MulleJS**
-with [cmake](https://cmake.org). Here `/usr/local` is chosen as the install
-prefix:
+Install the requirements:
+
+| Requirements                                 | Description
+|----------------------------------------------|-----------------------
+| [mujs](https://github.com/mulle-nat/mujs)             | 
+| [MulleFoundationBase](https://github.com/MulleFoundation/MulleFoundationBase)             | 🧱 MulleFoundationBase amalgamates Foundations projects
+| [mulle-objc-list](https://github.com/mulle-objc/mulle-objc-list)             | 📒 Lists mulle-objc runtime information contained in executables.
+
+Download the latest [tar](https://github.com/MulleWeb/MulleJS/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/MulleWeb/MulleJS/archive/refs/tags/latest.zip) archive and unpack it.
+
+Install **MulleJS** into `/usr/local` with [cmake](https://cmake.org):
 
 ``` sh
 cmake -B build \
@@ -62,7 +64,7 @@ cmake --build build --config Release &&
 cmake --install build --config Release
 ```
 
-## Platforms and Compilers
+### Platforms and Compilers
 
 All platforms and compilers supported by
 [mulle-c11](//github.com/mulle-c/mulle-c11).
@@ -70,5 +72,5 @@ All platforms and compilers supported by
 
 ## Author
 
-[Nat!](https://mulle-kybernetik.com/weblog) for Mulle kybernetiK
+[Nat!](https://mulle-kybernetik.com/weblog) for Mulle kybernetiK  
 

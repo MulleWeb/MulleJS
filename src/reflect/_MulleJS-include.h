@@ -14,15 +14,18 @@
 #ifndef _mulle_js_include_h__
 #define _mulle_js_include_h__
 
-// You can tweak the following #include with these commands.
-// (Use 41572de3-5598-48b0-8378-fd4f9c771e05 instead of mujs if there are duplicate entries)
-//    remove #include:: `mulle-sde dependency mark mujs no-header`
-//    rename:              `mulle-sde dependency|library set mujs include whatever.h`
-//    reorder:             `mulle-sde dependency move mujs <up|down>`
-//    toggle #include:    `mulle-sde dependency mark mujs [no-]import`
-//    toggle public:       `mulle-sde dependency mark mujs [no-]public`
-//    toggle optional:     `mulle-sde dependency mark mujs [no-]require`
-//    remove for platform: `mulle-sde dependency mark mujs no-platform-<uname>`
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove mujs`
+// (Use 41572de3-5598-48b0-8378-fd4f9c771e05 instead of mujs, if there are duplicate entries)
+//
+// You can tweak the following #include with these commands:
+//    remove #include: `mulle-sde dependency mark mujs no-header`
+//    rename              : `mulle-sde dependency|library set mujs include whatever.h`
+//    reorder             : `mulle-sde dependency move mujs <up|down>`
+//    toggle #include: `mulle-sde dependency mark mujs [no-]import`
+//    toggle public       : `mulle-sde dependency mark mujs [no-]public`
+//    toggle optional     : `mulle-sde dependency mark mujs [no-]require`
+//    remove for platform : `mulle-sde dependency mark mujs no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <mujs.h>   // mujs
 

@@ -7,7 +7,7 @@
       user="MulleWeb";
       repo="MulleJS";
       homepage="https://github.com/MulleWeb/MulleJS";
-      license="UNLICENSED"
+      license="UNLICENSED";
    };
    dependencies =
    (
@@ -19,7 +19,7 @@
          user="mulle-nat";
       },
       {
-         description="🛸 MulleFoundationBase does something";
+         description="🧱 MulleFoundationBase amalgamates Foundations projects";
          domain="github";
          name="MulleFoundationBase";
          repo="MulleFoundationBase";
@@ -34,5 +34,5 @@
          url="https://github.com/mulle-objc/mulle-objc-list";
          user="mulle-objc";
       }
-   )
+   );
 }

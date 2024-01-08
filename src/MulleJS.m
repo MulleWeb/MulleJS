@@ -324,9 +324,9 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 - (void *) forward:(void *) param
 {
    assert( _objectTable); // window should not forward...
-   return( mulle_objc_object_call_variablemethodid_inline( _objectTable,
-                                                           (mulle_objc_methodid_t) _cmd,
-                                                           param));
+   return( mulle_objc_object_call_variable_inline( _objectTable,
+                                                   (mulle_objc_methodid_t) _cmd,
+                                                   param));
 }
 
 @end

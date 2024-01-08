@@ -11,21 +11,32 @@
  *
  */
 
-// You can tweak the following #import with these commands.
-// (Use AA66739C-3F98-4F3E-907F-1B20B6169BA8 instead of MulleFoundationBase if there are duplicate entries)
-//    remove #import: : `mulle-sde dependency mark MulleFoundationBase no-header`
-//    rename:              `mulle-sde dependency|library set MulleFoundationBase include whatever.h`
-//    reorder:             `mulle-sde dependency move MulleFoundationBase <up|down>`
-//    toggle #import:     `mulle-sde dependency mark MulleFoundationBase [no-]import`
-//    toggle public:       `mulle-sde dependency mark MulleFoundationBase [no-]public`
-//    toggle optional:     `mulle-sde dependency mark MulleFoundationBase [no-]require`
-//    remove for platform: `mulle-sde dependency mark MulleFoundationBase no-platform-<uname>`
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove mujs`
+// (Use 41572de3-5598-48b0-8378-fd4f9c771e05 instead of mujs, if there are duplicate entries)
+//
+// You can tweak the following #include with these commands:
+//    remove #include     : `mulle-sde dependency mark mujs no-header`
+//    rename              : `mulle-sde dependency|library set mujs include whatever.h`
+//    reorder             : `mulle-sde dependency move mujs <up|down>`
+//    toggle #include     : `mulle-sde dependency mark mujs [no-]import`
+//    toggle public       : `mulle-sde dependency mark mujs [no-]public`
+//    toggle optional     : `mulle-sde dependency mark mujs [no-]require`
+//    remove for platform : `mulle-sde dependency mark mujs no-platform-<uname>`
+//        (use `mulle-sourcetree-to-c --unames` to list known values)
+#include <mujs.h>   // mujs
+
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove MulleFoundationBase`
+// (Use AA66739C-3F98-4F3E-907F-1B20B6169BA8 instead of MulleFoundationBase, if there are duplicate entries)
+//
+// You can tweak the following #import with these commands:
+//    remove #import      : `mulle-sde dependency mark MulleFoundationBase no-header`
+//    rename              : `mulle-sde dependency|library set MulleFoundationBase include whatever.h`
+//    reorder             : `mulle-sde dependency move MulleFoundationBase <up|down>`
+//    toggle #import      : `mulle-sde dependency mark MulleFoundationBase [no-]import`
+//    toggle public       : `mulle-sde dependency mark MulleFoundationBase [no-]public`
+//    toggle optional     : `mulle-sde dependency mark MulleFoundationBase [no-]require`
+//    remove for platform : `mulle-sde dependency mark MulleFoundationBase no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleFoundationBase/MulleFoundationBase.h>   // MulleFoundationBase
-
-#ifdef __has_include
-# if __has_include( "_MulleJS-include.h")
-#  include "_MulleJS-include.h"
-# endif
-#endif
-
