@@ -27,9 +27,7 @@
  * This doesn't work anymore because the NSNumber object
  * will be auto-converted to a `double` in JavaScript
  */
-
-
-void  test_twoparam( void)
+void  test_twoparam_objc( void)
 {
    MulleJS  *js;
 
@@ -37,16 +35,14 @@ void  test_twoparam( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('printInt:int:'); \n"
-    "objc_call( cls, sel, 18, 48); \n"
+   [js runScriptUTF8String:""
+    "objc( 'Hello', 'printInt:', 18, 'int:', 48); \n"
    ];
 }
 
 
 int  main( int argc, char *argv[])
 {
-   test_twoparam();
+   test_twoparam_objc();
    return( 0);
 }

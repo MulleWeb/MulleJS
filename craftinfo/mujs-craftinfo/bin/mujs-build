@@ -2,6 +2,9 @@
 
 [ "${TRACE}" = 'YES' -o "${MULLE_BUILD_SH_TRACE}" = 'YES' ] && set -x && : "$0" "$@"
 
+eval "`mulle-bashfunctions load --if-missing `"
+[ -z "${MULLE_BASHGLOBAL_SH}" ] && exit 1
+
 #
 # This is an example build script. Build scripts can be useful, if the
 # project is based on make or some other non-mulle-make-supported build system.
@@ -19,7 +22,7 @@
 #       Makefile, maybe it's easier to use the project embedded and compile
 #       the sources yourself with cmake ?
 #
-MULLE_EXECUTABLE_VERSION=0.0.2
+MULLE_EXECUTABLE_VERSION=0.0.3
 
 
 usage()
@@ -50,6 +53,48 @@ EOF
 }
 
 
+call_make()
+{
+   local BUILD
+
+   r_lowercase "${CONFIGURATION}"
+   BUILD="${RVAL}"
+
+   local cflags
+
+   case "${MULLE_UNAME}" in
+      linux)
+         cflags="-fPIC"
+      ;;
+   esac
+
+   local optim
+
+   case "${CONFIGURATION}" in
+      Debug)
+         optim="-g -O0"
+      ;;
+
+      Release)
+         optim="-O3"
+      ;;
+   esac
+
+   #
+   # funny thing about make is, command line args actually clobber
+   # the OPTIM = statement in the Makefile
+   #
+   set -- make -j "${CORES}" HAVE_READLINE=no \
+                             prefix="${PREFIX}" \
+                             build="${BUILD}" \
+                             OTHER_CFLAGS="${cflags}" \
+                             OPTIM="${optim}" \
+                             "$@"
+
+   logging_tee_exekutor "${LOGFILE}" "${TEEFILE}" "$@"
+}
+
+
 build_main()
 {
    log_entry "build_main" "$@"
@@ -64,22 +109,14 @@ build_main()
    # Tips: On linux you usually need to get -fPIC into the CFLAGS of the
    # Makefile. Read the Makfile to figure out how to do that (if at all).
    #
-   local build
-
-   r_lowercase "${CONFIGURATION}"
-   build="${RVAL}"
-
    case "${MULLE_UNAME}" in
       linux)
-         logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix="'${PREFIX}'" build="'${build}'" XCFLAGS="-fPIC"
-      ;;
-
-      *)
-         logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix="'${PREFIX}'" build="'${build}'"
+         # because its an inplace build, we clean before hand because otherwise
+         # an old non -fPIC build might give us trouble
+         call_make clean
       ;;
    esac
+   call_make
 }
 
 
@@ -87,12 +124,7 @@ clean_main()
 {
    log_entry "clean_main" "$@" 
 
-   local build
-
-   r_lowercase "${CONFIGURATION}"
-   build="${RVAL}"
-
-   exekutor make build='${build}' clean
+   call_make clean
 }
 
 
@@ -100,7 +132,7 @@ install_main()
 {
    log_entry "install_main" "$@"
 
-   if ! build_main "$@"
+   if ! call_make "$@"
    then
       return 1
    fi
@@ -120,22 +152,12 @@ install_main()
    # mkdir -p "${PREFIX}/include/async"
    # exekutor cp async/async*.h "${PREFIX}/include/async"
    #
-   local build
 
-   r_lowercase "${CONFIGURATION}"
-   build="${RVAL}"
+   call_make install
 
-   case "${MULLE_UNAME}" in
-      linux)
-         logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix="'${PREFIX}'" build="'${build}'" XCFLAGS="-fPIC" install
-      ;;
-
-      *)
-         logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
-            make prefix="'${PREFIX}'" build="'${build}'" install
-      ;;
-   esac
+   # need jsi.h for our extension stuff
+   exekutor mkdir -p "${PREFIX}/include/mujs"
+   exekutor install -m 644 jsi.h "${PREFIX}/include/mujs"
 }
 
 
@@ -145,8 +167,10 @@ main()
    local SDK=""
    local PREFIX="/tmp"
    local KITCHEN_DIR="kitchen"
+   local ROOT_DIR="kitchen"
    local LOGFILE
    local TEEFILE
+   local CORES=4
 
    while [ "$#" -ne 0 ]
    do
@@ -166,6 +190,13 @@ main()
             shift
 
             LOGFILE="$1"
+         ;;
+
+         --cores)
+            [ $# -eq 1 ] && fail "Missing argument to \"$1\""
+            shift
+
+            CORES="$1"
          ;;
 
          --teefile)
@@ -194,6 +225,13 @@ main()
             shift
 
             KITCHEN_DIR="$1"
+         ;;
+
+         --root-dir)
+            [ $# -eq 1 ] && fail "Missing argument to \"$1\""
+            shift
+
+            ROOT_DIR="$1"
          ;;
 
          --platform)

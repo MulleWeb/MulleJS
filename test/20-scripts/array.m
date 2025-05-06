@@ -29,7 +29,7 @@ void  test_array( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var cls=objc_getClass('Hello'); \n"
     "var sel=objc_registerSelector('printArray:'); \n"
     "objc_call( cls, sel, [ 18.0, 48.0, 'VfL Bochum', true ]); \n"

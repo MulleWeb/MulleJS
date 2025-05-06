@@ -11,7 +11,7 @@ void  test_double( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var cls=objc_getClass('NSNumber'); \n"
     "var sel=objc_registerSelector('numberWithDouble:'); \n"
     "var obj=objc_call( cls, sel, -18.48e184); \n"

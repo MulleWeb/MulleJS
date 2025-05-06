@@ -39,7 +39,7 @@ void  test_rect( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var i = 0; \n"
     "for( i = 0; i < 10000; i++) \n"
     "{ \n"

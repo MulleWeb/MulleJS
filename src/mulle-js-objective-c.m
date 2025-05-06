@@ -46,23 +46,34 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <mujs/jsi.h>
 
 // Using the universe should be better if classes with deep inheritance and
 // multiple categories are called frequently. Hard to predict though.
 #define USE_UNIVERSE
 
-struct js_Value
+
+#if 0
+/*
+   Short strings abuse the js_Value struct. By putting the type tag in the
+   last byte, and using 0 as the tag for short strings, we can use the
+   entire js_Value as string storage by letting the type tag serve double
+   purpose as the string zero terminator.
+*/
+union js_Value
 {
+   struct {
+      char pad[15];
+      char type; /* type tag overlaps with final byte of shrstr */
+   } t;
    union {
+      char shrstr[16];
       int boolean;
       double number;
-      char shrstr[8];
       const char *litstr;
-      void *memstr;
-      void *object;
+      js_String *memstr;
+      js_Object *object;
    } u;
-   char pad[7]; /* extra storage for shrstr */
-   char type; /* type tag and zero terminator for shrstr */
 };
 
 
@@ -109,7 +120,7 @@ struct js_Object
 
 
 extern struct js_Object *js_toobject(js_State *J, int idx);
-
+#endif
 
 enum MulleJSObjectCode
 {
@@ -276,7 +287,7 @@ static id   get_obj_argument( js_State *J, int idx)
    enum js_Class       class;
 
    obj  = NO_OBJECT;
-   type = js_tovalue( J, idx)->type;
+   type = js_tovalue( J, idx)->t.type;
    switch( type)
    {
    default :

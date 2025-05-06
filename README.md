@@ -8,7 +8,7 @@ This is experimental.
 
 | Release Version                                       | Release Notes
 |-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/MulleWeb/MulleJS.svg?branch=release) [![Build Status](https://github.com/MulleWeb/MulleJS/workflows/CI/badge.svg?branch=release)](//github.com/MulleWeb/MulleJS/actions) | [RELEASENOTES](RELEASENOTES.md) |
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/MulleWeb/MulleJS.svg) [![Build Status](https://github.com/MulleWeb/MulleJS/workflows/CI/badge.svg)](//github.com/MulleWeb/MulleJS/actions) | [RELEASENOTES](RELEASENOTES.md) |
 
 
 

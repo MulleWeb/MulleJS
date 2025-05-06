@@ -11,8 +11,8 @@ void  test_objc_call( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
-    "id obj = [NSString stringWithString:@\"VfL Bochum 1848\"]; \n"
+   [js runScriptUTF8String:""
+    "var obj = [NSString stringWithString:'VfL Bochum 1848']; \n"
     "print( 'hello: ' + obj); \n"
    ];
 }

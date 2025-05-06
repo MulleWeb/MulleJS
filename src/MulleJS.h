@@ -16,8 +16,8 @@
 
 + (BOOL) isStrict;
 
-- (BOOL) runScriptCString:(char *) s;
-- (BOOL) runScriptFileCString:(char *) filename;
+- (BOOL) runScriptUTF8String:(char *) s;
+- (BOOL) runScriptFileUTF8String:(char *) filename;
 
 @end
 

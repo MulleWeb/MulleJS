@@ -30,7 +30,7 @@ void  test_dictionary( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var cls=objc_getClass('Hello'); \n"
     "var sel=objc_registerSelector('printDictionary:'); \n"
     "objc_call( cls, sel, { 'a': 18.0, 'b': 48.0, 'c':'VfL Bochum', 'd': true }) \n"

@@ -52,7 +52,7 @@ void  test_loop( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var i = 0; \n"
     "var rect = [ 0, 1848.0, 1848, -1 ]; \n"
     "for( i = 0; i < 1000000; i++) \n"

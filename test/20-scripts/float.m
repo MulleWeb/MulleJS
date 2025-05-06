@@ -15,7 +15,7 @@ void  test_float( void)
 
    js = [MulleJS object];
 
-   [js runScriptCString:""
+   [js runScriptUTF8String:""
     "var cls=objc_getClass('NSNumber'); \n"
     "var sel=objc_registerSelector('numberWithFloat:'); \n"
     "var obj=objc_call( cls, sel, -18.48e18); \n"

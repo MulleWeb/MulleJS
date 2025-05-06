@@ -270,7 +270,7 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 }
 
 
-- (BOOL) runScriptCString:(char *) s
+- (BOOL) runScriptUTF8String:(char *) s
 {
    struct js_State   *J = _state;
 
@@ -288,7 +288,7 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 }
 
 
-- (BOOL) runScriptFileCString:(char *) filename
+- (BOOL) runScriptFileUTF8String:(char *) filename
 {
    struct js_State   *J = _state;
 
