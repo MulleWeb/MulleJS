@@ -31,8 +31,7 @@
 //  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
 //  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 //  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-//  POSSIBILITY OF SUCH DAMAGE.
-//
+//  POSSIBILITY OF SUCH DAMAGE//
 #define _GNU_SOURCE
 
 #include "mulle-js-objective-c.h"
@@ -636,6 +635,7 @@ static int   build_argument( struct build_ctxt *ctxt)
             return( -1);
          js_pop( ctxt->J, 1);
       }
+      ctxt->ap  = inferior.ap;
       return( 0);
 
    // {?=ffii}16
@@ -664,6 +664,8 @@ static int   build_argument( struct build_ctxt *ctxt)
 
          ctxt->type = inferior.type;
       }
+      ctxt->ap = inferior.ap;
+
       if( *++ctxt->type != _C_STRUCT_E)
          return( -1);
       return( 0);
@@ -688,6 +690,59 @@ static int   build_argument( struct build_ctxt *ctxt)
 }
 
 
+static void   js_Object_from_NSDictionary_toString(js_State *J)
+{
+    char  *key;
+
+    // Initialize the buffer
+    mulle_buffer_do(buffer)
+    {
+        // Start with opening brace
+        mulle_buffer_add_string(buffer, "{");
+        
+        js_pushiterator(J, 0, 1);  // Push iterator for 'this' object
+        while ((key = (char *) js_nextiterator(J, -1)))
+        {
+            if( mulle_buffer_get_length( buffer) > 1)
+               mulle_buffer_add_char(buffer, ',');
+            mulle_buffer_add_char(buffer, ' ');
+
+            // Add property name
+            mulle_buffer_add_string(buffer, key);
+            mulle_buffer_add_string(buffer, ": ");
+            
+            // Get property value
+            js_getproperty(J, 0, key);
+            
+            // Convert value to string based on its type
+            if (js_isundefined(J, -1)) {
+                mulle_buffer_add_string(buffer, "undefined");
+            } else if (js_isnull(J, -1)) {
+                mulle_buffer_add_string(buffer, "null");
+            } else if (js_isobject(J, -1)) {
+                // For objects, just show [object Object]
+                mulle_buffer_add_string(buffer, "[object Object]");
+            } else {
+                // For other types, convert to string
+                char *str = (char *) js_tostring(J, -1);
+                mulle_buffer_add_string(buffer, str);
+            }
+            
+            js_pop(J, 1);  // pop value
+        }
+        
+        // Add closing brace
+        mulle_buffer_add_string(buffer, "}");
+        
+        // Clean up stack
+        js_pop(J, 1);  // pop iterator
+        
+        // Return the formatted string
+        js_pushstring(J, mulle_buffer_get_string(buffer));
+    }
+}
+
+
 /*
  * An Objective-C object is converted into a JS representation. A NSNumber
  * will be turned into a JS double. Non value objects are wrapped into a JS
@@ -696,11 +751,12 @@ static int   build_argument( struct build_ctxt *ctxt)
  */
 static void   push_object_js_value( js_State *J, id obj)
 {
-   int   i;
-   id    key;
-   id    value;
+   int    i;
+   id     key;
+   id     value;
+   char   *s;
 
-   // we don't want to convert objects that have just passes through
+   // we don't want to convert objects that have just passed through
    // alloc though. alloc/init are forbidden, retain/release/autorelease
    // are forbidden in JavaScript. This is to prevent leaks and the
    // problem that [NSString alloc] will be autoboxed to "" and then
@@ -732,7 +788,7 @@ static void   push_object_js_value( js_State *J, id obj)
       for( value in obj)
       {
          push_object_js_value( J, value);
-         js_setindex( J, -1, i);
+         js_setindex( J, -2, i);
          ++i;
       }
       return;
@@ -743,8 +799,13 @@ static void   push_object_js_value( js_State *J, id obj)
       {
          value = [obj objectForKey:key];
          push_object_js_value( J, value);
-         js_defproperty( J, -1, [[key description] UTF8String], JS_DONTENUM);
+         s = [[key description] UTF8String];
+         js_defproperty( J, -2, s, 0);
       }
+
+      // Add the toString method
+      js_newcfunction(J, js_Object_from_NSDictionary_toString, "toString", 0);
+      js_defproperty(J, -2, "toString", JS_DONTENUM);
       return;
 
    case isObject :
@@ -1010,6 +1071,14 @@ static void   push_voidptr_return_value( char *type, void *rval, js_State *J)
 }
 
 
+/* There are two ways to call this function one is
+   with objc_call( ...)
+   and the other is with the -[object method] syntax.
+   The javascript stack must already contain an Objective-C object as the
+   receiver and a selector as a number, the (optional) other parameters then
+   follow and will be packed according to the metaabi. The return value will
+   be stuffed into a javascript object and value.
+ */
 void   mulle_js_objc_call( js_State *J)
 {
    char                                    *signature;
@@ -1039,7 +1108,7 @@ void   mulle_js_objc_call( js_State *J)
    obj = get_obj_argument( J, 1);
    if( obj == NO_OBJECT)
    {
-      js_pushundefined( J);
+      js_pushundefined( J);  // our nil
       return;
    }
 
@@ -1070,7 +1139,7 @@ void   mulle_js_objc_call( js_State *J)
    {
       fprintf( stderr, "method with selector %08x is unknown to class %s\n",
               sel, _mulle_objc_class_get_name( cls));
-      abort();
+      abort();  // maybe a bit harsh
    }
    descriptor = _mulle_objc_method_get_descriptor( method);
 
@@ -1101,8 +1170,7 @@ found:
             {
                fprintf( stderr, "invalid argument #%d to method %s\n",
                                     ctxt.idx - 3, descriptor->name);
-               js_pushundefined( J);
-               return;
+               abort();  // maybe a bit harsh
             }
 
             ctxt.idx++;
@@ -1126,8 +1194,7 @@ found:
          if( get_voidptr_argument( argInfo.type, J, 3, &param))
          {
             fprintf( stderr, "invalid argument to method %s\n", descriptor->name);
-            js_pushundefined( J);
-            return;
+            abort();  // maybe a bit harsh
          }
       }
       _mulle_objc_signatureenumerator_rval( &rover, &rvalInfo);
@@ -1141,11 +1208,6 @@ found:
 #endif
 
    {
-#ifndef NDEBUG
-      int   top;
-
-      top = js_gettop( J);
-#endif
       rvalKind = mulle_objc_signature_get_metaabireturntype( signature);
       switch( rvalKind)
       {
@@ -1159,10 +1221,8 @@ found:
          break;
 
       default :
-         js_pushundefined( J);
+         break;
       }
-
-      assert( top + 1 == js_gettop( J));
    }
 }
 
@@ -1271,15 +1331,15 @@ void   mulle_js_init_objc( js_State *J)
    js_newcfunction( J, mulle_js_objc_getClass, "objc_getClass", 1);
    js_setglobal( J, "objc_getClass");
 
-   // passing "more" arguments than 3 is not a problem
-   js_newcfunction( J, mulle_js_objc_call, "objc_call", 3);
+   // passing "more" arguments than 2 is not a problem
+   js_newcfunction( J, mulle_js_objc_call, "objc_call", 2);
    js_setglobal( J, "objc_call");
 
    js_newcfunction( J, mulle_js_objc_register_selector, "objc_registerSelector", 1);
    js_setglobal( J, "objc_registerSelector");
 
    // the general "noob" interface, slow but maps from objc [] quite nicely
-   js_newcfunction( J, mulle_js_objc_eval, "objc", 3);
+   js_newcfunction( J, mulle_js_objc_eval, "objc", 2);
    js_setglobal( J, "objc");
 }
 

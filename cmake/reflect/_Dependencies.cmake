@@ -12,7 +12,7 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 #
-# Generated from sourcetree: 41572de3-5598-48b0-8378-fd4f9c771e05;mujs;no-all-load,no-import,no-singlephase;
+# Generated from sourcetree: 41572de3-5598-48b0-8378-fd4f9c771e05;mujs;no-all-load,no-import;
 # Disable with : `mulle-sourcetree mark mujs no-link`
 # Disable for this platform: `mulle-sourcetree mark mujs no-cmake-platform-${MULLE_UNAME}`
 # Disable for a sdk: `mulle-sourcetree mark mujs no-cmake-sdk-<name>`

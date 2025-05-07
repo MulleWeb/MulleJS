@@ -1,0 +1,56 @@
+#import <MulleJS/MulleJS.h>
+
+#include <stdio.h>
+
+
+typedef struct
+{
+   float   x;
+   float   y;
+} Point;
+
+
+@interface Hello : NSObject
+
++ (void) printPoint:(Point) rect;
+
+@end
+
+
+@implementation Hello
+
++ (void) printPoint:(Point) value
+{
+   printf( "%s %.f,%.f\n", __PRETTY_FUNCTION__, value.x, value.y);
+}
+
+@end
+
+void  test_rect( void)
+{
+   MulleJS  *js;
+
+   fprintf( stderr, "%s\n", __PRETTY_FUNCTION__);
+
+   js = [MulleJS object];
+
+   [js runScriptUTF8String:""
+    "var cls=objc_getClass('Hello'); \n"
+    "var sel=objc_registerSelector('printPoint:'); \n"
+    "var arr=[ 18.0, 48.0 ]; \n"
+//    "debugger; \n"
+    "objc_call( cls, sel, arr); \n"
+//    "debugger; \n"
+    "objc_call( cls, sel, arr); \n"
+//    "debugger; \n"
+    "objc_call( cls, sel, arr); \n"
+//    "debugger; \n"
+   ];
+
+}
+
+int  main( int argc, char *argv[])
+{
+   test_rect();
+   return( 0);
+}

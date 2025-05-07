@@ -1,0 +1,39 @@
+stack {
+    0: [CFunction Object]
+    1: [Script [string]]
+>   2: undefined
+    3: undefined
+}
+stack trace:
+	at [string]:2
+	at -top- (native)
++[Hello printPoint:] 18,48
+stack {
+    0: [CFunction Object]
+    1: [Script [string]]
+>   2: undefined
+    3: undefined
+}
+stack trace:
+	at [string]:4
+	at -top- (native)
++[Hello printPoint:] 18,48
+stack {
+    0: [CFunction Object]
+    1: [Script [string]]
+>   2: undefined
+    3: undefined
+}
+stack trace:
+	at [string]:6
+	at -top- (native)
++[Hello printPoint:] 18,48
+stack {
+    0: [CFunction Object]
+    1: [Script [string]]
+>   2: undefined
+    3: undefined
+}
+stack trace:
+	at [string]:8
+	at -top- (native)
