@@ -13,7 +13,7 @@
 #define _mulle_j_s__export_h__
 
 
-#import "MulleObjCLoader+MulleJS.h"
+#import "MulleObjCDeps+MulleJS.h"
 
 
 #endif

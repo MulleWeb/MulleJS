@@ -57,8 +57,9 @@ call_make()
 {
    local BUILD
 
-   r_lowercase "${CONFIGURATION}"
-   BUILD="${RVAL}"
+   # mujs Makefile has hardcoded build/release paths in install target
+   # so we always use "release" but control optimization with OPTIM
+   BUILD="release"
 
    local cflags
 
@@ -109,13 +110,9 @@ build_main()
    # Tips: On linux you usually need to get -fPIC into the CFLAGS of the
    # Makefile. Read the Makfile to figure out how to do that (if at all).
    #
-   case "${MULLE_UNAME}" in
-      linux)
-         # because its an inplace build, we clean before hand because otherwise
-         # an old non -fPIC build might give us trouble
-         call_make clean
-      ;;
-   esac
+   # because its an inplace build, we clean before hand because otherwise
+   # an old build with different compiler might give us trouble
+   call_make clean
    call_make
 }
 
@@ -132,10 +129,29 @@ install_main()
 {
    log_entry "install_main" "$@"
 
-   if ! call_make "$@"
-   then
-      return 1
-   fi
+   # because its an inplace build, we clean before hand because otherwise
+   # an old build with different compiler might give us trouble
+   call_make clean
+
+   # Build the library (but don't install yet)
+   # For Windows we skip make install and do it manually
+   case "${PLATFORM}" in
+      windows|mingw*)
+         # Build release targets explicitly (compiler adds .exe automatically on Windows)
+         if ! call_make build/release/libmujs.a build/release/mujs build/release/mujs-pp build/release/mujs.pc
+         then
+            return 1
+         fi
+      ;;
+
+      *)
+         # For other platforms, use make install
+         if ! call_make "$@"
+         then
+            return 1
+         fi
+      ;;
+   esac
 
    #
    # Collect results and place them into PREFIX if needed. F.e. if the Makefile
@@ -153,7 +169,27 @@ install_main()
    # exekutor cp async/async*.h "${PREFIX}/include/async"
    #
 
-   call_make install
+   # Makefile install target fails on Windows because it doesn't handle .exe extension
+   # So we do manual install for Windows
+   case "${PLATFORM}" in
+      windows|mingw*)
+         # Install library and headers manually
+         exekutor install -d "${PREFIX}/include"
+         exekutor install -d "${PREFIX}/lib"
+         exekutor install -d "${PREFIX}/lib/pkgconfig"
+         exekutor install -d "${PREFIX}/bin"
+         exekutor install -m 644 mujs.h "${PREFIX}/include"
+         exekutor install -m 644 build/release/libmujs.a "${PREFIX}/lib"
+         exekutor install -m 644 build/release/mujs.pc "${PREFIX}/lib/pkgconfig"
+         exekutor install -m 755 build/release/mujs.exe "${PREFIX}/bin"
+         exekutor install -m 755 build/release/mujs-pp.exe "${PREFIX}/bin"
+      ;;
+
+      *)
+         # For other platforms, make install was already called above
+         :
+      ;;
+   esac
 
    # need jsi.h for our extension stuff
    exekutor mkdir -p "${PREFIX}/include/mujs"

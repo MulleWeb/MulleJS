@@ -599,10 +599,12 @@ static int   build_argument( struct build_ctxt *ctxt)
       mulle_metaabi_push_double( ctxt->ap, d);
       return( 0);
 
+#ifdef _C_LNG_DBL
    case _C_LNG_DBL :
       d = js_tonumber( ctxt->J, ctxt->idx);
       mulle_metaabi_push_longdouble( ctxt->ap, d);
       return( 0);
+#endif
 
    case _C_LNG_LNG  :
       d  = js_tonumber( ctxt->J, ctxt->idx);
@@ -931,10 +933,12 @@ static int   push_metaabi_return_value( char *type,
       js_pushnumber( J, (double) d);
       return( 0);
 
+#ifdef _C_LNG_DBL
    case _C_LNG_DBL  :
       d = mulle_metaabi_next_longdouble( *ap);
       js_pushnumber( J, (double) d);
       return( 0);
+#endif
 
    case _C_ARY_B :
       s = type + 1;
@@ -1121,9 +1125,8 @@ void   mulle_js_objc_call( js_State *J)
    descriptor = _mulle_objc_universe_lookup_descriptor( universe, sel);
    if( ! descriptor)
    {
-      fprintf( stderr, "method with selector %08x is unknown to %s (and the universe)\n",
+      js_error( J, "method with selector %08x is unknown to %s (and the universe)\n",
                            sel, _mulle_objc_class_get_name( cls));
-      abort();
    }
 
    /*
@@ -1137,9 +1140,8 @@ void   mulle_js_objc_call( js_State *J)
    method = mulle_objc_class_defaultsearch_method( cls, sel);
    if( ! method)
    {
-      fprintf( stderr, "method with selector %08x is unknown to class %s\n",
+      js_error( J, "method with selector %08x is unknown to class %s\n",
               sel, _mulle_objc_class_get_name( cls));
-      abort();  // maybe a bit harsh
    }
    descriptor = _mulle_objc_method_get_descriptor( method);
 
@@ -1168,9 +1170,8 @@ found:
             ctxt.type = argInfo.type;
             if( build_argument( &ctxt))
             {
-               fprintf( stderr, "invalid argument #%d to method %s\n",
+               js_error( J, "invalid argument #%d to method %s\n",
                                     ctxt.idx - 3, descriptor->name);
-               abort();  // maybe a bit harsh
             }
 
             ctxt.idx++;
@@ -1193,8 +1194,7 @@ found:
          _mulle_objc_signatureenumerator_next( &rover, &argInfo);
          if( get_voidptr_argument( argInfo.type, J, 3, &param))
          {
-            fprintf( stderr, "invalid argument to method %s\n", descriptor->name);
-            abort();  // maybe a bit harsh
+            js_error( J, "invalid argument to method %s\n", descriptor->name);
          }
       }
       _mulle_objc_signatureenumerator_rval( &rover, &rvalInfo);

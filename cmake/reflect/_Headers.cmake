@@ -55,7 +55,7 @@ src/import.h
 #
 set( PUBLIC_HEADERS
 src/MulleJS.h
-src/MulleObjCLoader+MulleJS.h
+src/MulleObjCDeps+MulleJS.h
 src/mulle-js-objective-c.h
 src/reflect/_MulleJS-versioncheck.h
 src/version.h

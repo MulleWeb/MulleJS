@@ -19,5 +19,5 @@ src/mulle-js-objective-c.m
 # contents selected with patternfile ??-source--stage2-sources
 #
 set( STAGE2_SOURCES
-src/MulleObjCLoader+MulleJS.m
+src/MulleObjCDeps+MulleJS.m
 )

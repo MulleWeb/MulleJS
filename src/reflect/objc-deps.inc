@@ -1,4 +1,4 @@
-      { @selector( MulleObjCLoader), @selector( MulleFoundationBase) },      // 47a9beb6;MulleObjCLoader;efab19ea;MulleFoundationBase
+      { @selector( MulleObjCDeps), @selector( MulleFoundationBase) },      // 47a9beb6;MulleObjCDeps;efab19ea;MulleFoundationBase
       { @selector( MulleJS), @selector( MulleJSObjectiveC) },      // 1537185b;MulleJS;614d2c10;MulleJSObjectiveC
       { @selector( MulleJS), MULLE_OBJC_NO_CATEGORYID },      // 1537185b;MulleJS;;
       { @selector( NSArray), @selector( MulleJSObjectCode) },      // 233490fe;NSArray;b516bf7c;MulleJSObjectCode

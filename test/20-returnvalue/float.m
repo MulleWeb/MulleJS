@@ -1,6 +1,7 @@
 #import <MulleJS/MulleJS.h>
 
 #include <stdio.h>
+#include <math.h>
 
 
 void  test_float( float value)
