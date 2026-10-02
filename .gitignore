@@ -58,3 +58,12 @@ test*/**/*.exe
 *-build-*/
 .idea/
 *.bak
+.graveyard
+.ackrc
+.vscode/
+*.old
+.touch
+*.orig
+*.workspace
+*.*-workspace
+research/

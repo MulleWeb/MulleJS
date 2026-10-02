@@ -4,6 +4,18 @@
 #include <math.h>
 
 
+#ifdef _WIN32
+static inline int  is_negative_infinity( double x)
+{
+    return( isinf( x) && signbit( x));
+}
+#else
+static inline int  is_negative_infinity( double x)
+{
+    return( isinf( x) < 0);
+}
+#endif
+
 void  test_float( float value)
 {
    MulleJS  *js;
@@ -11,7 +23,6 @@ void  test_float( float value)
 
    fprintf( stderr, "%s %g\n", __PRETTY_FUNCTION__, value);
 
-   js = [MulleJS object];
    if( isinf( value))
    {
       script = MulleObjC_asprintf( 
@@ -20,7 +31,9 @@ void  test_float( float value)
        "var obj=objc_call( cls, sel, %sInfinity); \n"
        "var sel2=objc_registerSelector('floatValue'); \n"
        "var value=objc_call( obj, sel2); \n"
-       "print( 'value: ' + value.toString()); \n", isinf( value) < 0 ? "-" : "");
+       "print( 'value: ' + value.toString()); \n", is_negative_infinity( value)
+                                                   ? "-"
+                                                   : "");
    }
    else
    {
@@ -33,6 +46,7 @@ void  test_float( float value)
        "print( 'value: ' + value.toString()); \n", value);
    }
 
+   js = [MulleJS object];
    if( ! [js runScriptUTF8String:script])
       fprintf( stderr, "failure in script: %s", script);
 }

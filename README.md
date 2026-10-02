@@ -6,9 +6,10 @@ This is experimental.
 
 
 
-| Release Version                                       | Release Notes
-|-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/MulleWeb/MulleJS.svg) [![Build Status](https://github.com/MulleWeb/MulleJS/workflows/CI/badge.svg)](//github.com/MulleWeb/MulleJS/actions) | [RELEASENOTES](RELEASENOTES.md) |
+| Release Version                                       | Release Notes  | AI Documentation
+|-------------------------------------------------------|----------------|---------------
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/MulleWeb/MulleJS.svg) [![Build Status](https://github.com/MulleWeb/MulleJS/workflows/CI/badge.svg)](//github.com/MulleWeb/MulleJS/actions) | [RELEASENOTES](RELEASENOTES.md) | [DeepWiki for MulleJS](https://deepwiki.com/MulleWeb/MulleJS)
+
 
 
 
@@ -49,17 +50,19 @@ Install the requirements:
 |----------------------------------------------|-----------------------
 | [mujs](https://github.com/mulle-nat/mujs)             | 
 | [MulleFoundationBase](https://github.com/MulleFoundation/MulleFoundationBase)             | 🧱 MulleFoundationBase amalgamates Foundations projects
-| [mulle-objc-list](https://github.com/mulle-objc/mulle-objc-list)             | 📒 Lists mulle-objc runtime information contained in executables.
+| [mulle-objc-tools](https://github.com/mulle-objc/mulle-objc-tools)             | 📒 Lists mulle-objc runtime information contained in executables.
 
 Download the latest [tar](https://github.com/MulleWeb/MulleJS/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/MulleWeb/MulleJS/archive/refs/tags/latest.zip) archive and unpack it.
 
 Install **MulleJS** into `/usr/local` with [cmake](https://cmake.org):
 
 ``` sh
-cmake -B build \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      -DCMAKE_PREFIX_PATH=/usr/local \
-      -DCMAKE_BUILD_TYPE=Release &&
+PREFIX_DIR="/usr/local"
+cmake -B build                               \
+      -DMULLE_SDK_PATH="${PREFIX_DIR}"       \
+      -DCMAKE_INSTALL_PREFIX="${PREFIX_DIR}" \
+      -DCMAKE_PREFIX_PATH="${PREFIX_DIR}"    \
+       -DCMAKE_BUILD_TYPE=Release &&
 cmake --build build --config Release &&
 cmake --install build --config Release
 ```

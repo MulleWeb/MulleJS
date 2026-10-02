@@ -31,9 +31,8 @@
 //  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
 //  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 //  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-//  POSSIBILITY OF SUCH DAMAGE//
-#define _GNU_SOURCE
-
+//  POSSIBILITY OF SUCH DAMAGE.
+//
 #include "mulle-js-objective-c.h"
 
 #import "import-private.h"
@@ -480,6 +479,28 @@ static int   get_voidptr_argument( char *type, js_State *J, int idx, void **para
       d      = js_tonumber( J, idx);
       *param = (void *) (uintptr_t) jsV_numbertounsignedlonglong( d);
       return( 0);
+
+   /*
+    * Tiny struct/union (fits in void*): build into a void*-sized buffer using
+    * build_argument so struct member alignment is handled correctly, then
+    * copy the resulting bytes into *param (void*-packing convention).
+    */
+   case _C_STRUCT_B :
+   case _C_UNION_B  :
+   {
+      void              *tiny_buf;
+      struct build_ctxt sub;
+
+      tiny_buf  = 0;
+      sub.ap    = mulle_metaabi_writer_make( &tiny_buf);
+      sub.type  = type;
+      sub.idx   = idx;
+      sub.J     = J;
+      if( build_argument( &sub))
+         return( -1);
+      *param = tiny_buf;
+      return( 0);
+   }
 
    default :
       return( -1);
@@ -1147,7 +1168,7 @@ void   mulle_js_objc_call( js_State *J)
 
 found:
    signature  = _mulle_objc_descriptor_get_signature( descriptor);
-   paramKind  = mulle_objc_signature_get_metaabiparamtype( signature);
+   paramKind  = _mulle_objc_descriptor_get_metaabiparamtype( signature);
 
    if( paramKind == mulle_metaabi_param_struct)
    {
