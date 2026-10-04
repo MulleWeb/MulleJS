@@ -1168,11 +1168,11 @@ void   mulle_js_objc_call( js_State *J)
 
 found:
    signature  = _mulle_objc_descriptor_get_signature( descriptor);
-   paramKind  = _mulle_objc_descriptor_get_metaabiparamtype( signature);
+   paramKind  = mulle_objc_signature_get_metaabiparamtype( signature);
 
    if( paramKind == mulle_metaabi_param_struct)
    {
-      size    = _mulle_objc_signature_sizeof_metabistruct( signature);
+      size    = _mulle_objc_signature_sizeof_metaabistruct( signature);
       param   = alloca( size);
       writer  = mulle_metaabi_writer_make( param);
 

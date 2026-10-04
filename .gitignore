@@ -67,3 +67,4 @@ test*/**/*.exe
 *.workspace
 *.*-workspace
 research/
+*.tmp.*
