@@ -1,0 +1,6 @@
+-[Greeter greet] (compiled) calls -sayHello: (JavaScript)
+Hello World from JavaScript, says Objective-C!
+Hello again from JavaScript, says Objective-C!
+shout: VFL BOCHUM
+add:to: 1848
+half: 1848.5

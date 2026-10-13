@@ -68,3 +68,4 @@ test*/**/*.exe
 *.*-workspace
 research/
 *.tmp.*
+BUGREPORT*.md
