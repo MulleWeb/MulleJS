@@ -29,14 +29,14 @@
  * Enumeration is the one thing the VM has to do for the bridge: mquickjs has no
  * JS_GetOwnPropertyNames() and no property flag API, so a JavaScript object
  * cannot be walked from C at all. Both directions therefore go through the VM's
- * Object.keys() (mjs_objc_object_keys) -- which is what turns a plain
+ * Object.keys() (mulle_js_objc_object_keys) -- which is what turns a plain
  * JavaScript object into an NSMutableDictionary on the way in. An
  * NSArray/NSDictionary coming back is iterated with Objective-C fast
  * enumeration, but a converted dictionary still needs its own toString(), and
  * that method cannot be made non enumerable: mquickjs keeps no attributes with
  * a property and its Object.defineProperty() reads only value/get/set, so the
  * name is reserved instead. The mujs version had JS_DONTENUM for this -- see
- * mjs_objc_attach_dictionary_toString().
+ * mulle_js_objc_attach_dictionary_toString().
  */
 #ifndef mulle_js_objc_call_h__
 #define mulle_js_objc_call_h__
@@ -92,24 +92,24 @@ enum MulleJSObjectCode
  * It cannot be nil, because nil is a legitimate value (NSNull maps to it, and
  * an Objective-C method may return it).
  */
-#define MJS_NO_OBJECT   ((id) (intptr_t) -1)
+#define MULLE_JS_NO_OBJECT   ((id) (intptr_t) -1)
 
 
 /*
  * The name of the method a converted dictionary carries.
  *
  * mquickjs cannot express "not enumerable" (see
- * mjs_objc_attach_dictionary_toString), so the name is reserved instead: an
+ * mulle_js_objc_attach_dictionary_toString), so the name is reserved instead: an
  * object the bridge built from an NSDictionary is expected to have it, and both
  * the formatter and the conversion back into a dictionary skip it. That is what
  * JS_DONTENUM did for the mujs version, where no such rule was needed.
  */
-#define MJS_DICTIONARY_TOSTRING   "toString"
+#define MULLE_JS_DICTIONARY_TOSTRING   "toString"
 
 
-static int   mjs_objc_key_is_reserved( const char *key)
+static int   mulle_js_objc_key_is_reserved( const char *key)
 {
-   return( ! strcmp( key, MJS_DICTIONARY_TOSTRING));
+   return( ! strcmp( key, MULLE_JS_DICTIONARY_TOSTRING));
 }
 
 
@@ -122,7 +122,7 @@ static int   mjs_objc_key_is_reserved( const char *key)
  * The buffer list is fixed because the number of arguments is bounded by the
  * method signature; running out is a bridge bug, not a caller error.
  */
-#define MJS_MAX_TEMPS   32
+#define MULLE_JS_MAX_TEMPS   32
 
 
 /*
@@ -130,16 +130,16 @@ static int   mjs_objc_key_is_reserved( const char *key)
  * colons than this does not exist in practice; exceeding it is a bridge bug,
  * and it is reported rather than silently truncated.
  */
-#define MJS_MAX_ARGS    32
+#define MULLE_JS_MAX_ARGS    32
 
-struct mjs_objc_temps
+struct mulle_js_objc_temps
 {
-   void   *ptrs[ MJS_MAX_TEMPS];
+   void   *ptrs[ MULLE_JS_MAX_TEMPS];
    int    n;
 };
 
 
-static inline void   mjs_objc_temps_done( struct mjs_objc_temps *temps)
+static inline void   mulle_js_objc_temps_done( struct mulle_js_objc_temps *temps)
 {
    int   i;
 
@@ -149,9 +149,9 @@ static inline void   mjs_objc_temps_done( struct mjs_objc_temps *temps)
 }
 
 
-static inline int   mjs_objc_temps_add( struct mjs_objc_temps *temps, void *p)
+static inline int   mulle_js_objc_temps_add( struct mulle_js_objc_temps *temps, void *p)
 {
-   if( temps->n >= MJS_MAX_TEMPS)
+   if( temps->n >= MULLE_JS_MAX_TEMPS)
       return( -1);
    temps->ptrs[ temps->n++] = p;
    return( 0);
@@ -167,8 +167,8 @@ static inline int   mjs_objc_temps_add( struct mjs_objc_temps *temps, void *p)
  * buffer when they fit and onto the heap (registered with `temps`) when they do
  * not.
  */
-static char   *mjs_objc_copy_cstring( JSContext *ctx, JSValue v, char *buf,
-                                      size_t buf_len, struct mjs_objc_temps *temps)
+static char   *mulle_js_objc_copy_cstring( JSContext *ctx, JSValue v, char *buf,
+                                      size_t buf_len, struct mulle_js_objc_temps *temps)
 {
    JSCStringBuf   scratch;
    const char     *s;
@@ -195,7 +195,7 @@ static char   *mjs_objc_copy_cstring( JSContext *ctx, JSValue v, char *buf,
    memcpy( copy, s, len);
    copy[ len] = 0;
 
-   if( mjs_objc_temps_add( temps, copy))
+   if( mulle_js_objc_temps_add( temps, copy))
    {
       free( copy);
       JS_ThrowInternalError( ctx, "too many string arguments");
@@ -213,10 +213,10 @@ static char   *mjs_objc_copy_cstring( JSContext *ctx, JSValue v, char *buf,
  * the userdata an Object.prototype, and JS_NewObjectClassUser() already builds
  * the wrapper on the class's prototype.
  */
-static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj);
+static JSValue   mulle_js_objc_value_from_object( JSContext *ctx, id obj);
 
 
-static JSValue   mjs_objc_value_from_object_userdata( JSContext *ctx, id obj)
+static JSValue   mulle_js_objc_value_from_object_userdata( JSContext *ctx, id obj)
 {
    return( mulle_js_marshal_new_object_userdata( ctx, obj));
 }
@@ -229,7 +229,7 @@ static JSValue   mjs_objc_value_from_object_userdata( JSContext *ctx, id obj)
  * "length" property. The value is rooted: converting it can allocate, and the
  * array it came from would move with the rest.
  */
-static int   mjs_objc_array_length( JSContext *ctx, JSValue v)
+static int   mulle_js_objc_array_length( JSContext *ctx, JSValue v)
 {
    JSGCRef   len_ref;
    JSValue   len_val;
@@ -256,7 +256,7 @@ static int   mjs_objc_array_length( JSContext *ctx, JSValue v)
  *
  * Returns 0 on success, -1 with an exception pending otherwise.
  */
-static int   mjs_objc_object_function( JSContext *ctx, const char *name,
+static int   mulle_js_objc_object_function( JSContext *ctx, const char *name,
                                        JSGCRef *func_ref)
 {
    JSGCRef   global_ref;
@@ -304,7 +304,7 @@ static int   mjs_objc_object_function( JSContext *ctx, const char *name,
  *
  * Returns 0 on success, -1 with an exception pending otherwise.
  */
-static int   mjs_objc_object_keys( JSContext *ctx, JSValue obj, JSGCRef *keys)
+static int   mulle_js_objc_object_keys( JSContext *ctx, JSValue obj, JSGCRef *keys)
 {
    JSGCRef   obj_ref;
    JSGCRef   func_ref;
@@ -315,7 +315,7 @@ static int   mjs_objc_object_keys( JSContext *ctx, JSValue obj, JSGCRef *keys)
    obj_ref.val  = obj;
    func_ref.val = JS_UNDEFINED;
 
-   if( mjs_objc_object_function( ctx, "keys", &func_ref))
+   if( mulle_js_objc_object_function( ctx, "keys", &func_ref))
    {
       JS_DeleteGCRef( ctx, &func_ref);
       JS_DeleteGCRef( ctx, &obj_ref);
@@ -361,7 +361,7 @@ static int   mjs_objc_object_keys( JSContext *ctx, JSValue obj, JSGCRef *keys)
  *
  * Returns 0 on success, -1 with an exception pending otherwise.
  */
-static int   mjs_objc_sort_keys( JSContext *ctx, JSGCRef *keys)
+static int   mulle_js_objc_sort_keys( JSContext *ctx, JSGCRef *keys)
 {
    JSGCRef   func_ref;
    JSValue   rval;
@@ -402,17 +402,17 @@ static int   mjs_objc_sort_keys( JSContext *ctx, JSGCRef *keys)
  * The format is the one the mujs bridge produced, because
  * 20-returnvalue/dictionary-rval prints it: "{ key: value, ... }", with ", "
  * between the entries, a space after the opening brace and the keys in sorted
- * order (see mjs_objc_sort_keys). A value that is itself an object prints as
+ * order (see mulle_js_objc_sort_keys). A value that is itself an object prints as
  * "[object Object]": mujs tested for an object before asking for its string, so
  * a nested collection stays flat, and the goldens were written against that.
  *
- * The keys come from the VM (mjs_objc_object_keys); the text is accumulated in
+ * The keys come from the VM (mulle_js_objc_object_keys); the text is accumulated in
  * an NSMutableString, so no string buffer is maintained here.
  */
-static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_dictionary_toString( JSContext *ctx, JSValue *this_val,
                                                int argc, JSValue *argv)
 {
-   struct mjs_objc_temps   temps;
+   struct mulle_js_objc_temps   temps;
    NSMutableString         *text;
    JSGCRef                 this_ref;
    JSGCRef                 keys_ref;
@@ -442,12 +442,12 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
    n       = 0;
    emitted = 0;
 
-   r = mjs_objc_object_keys( ctx, this_ref.val, &keys_ref);
+   r = mulle_js_objc_object_keys( ctx, this_ref.val, &keys_ref);
    if( ! r)
-      r = mjs_objc_sort_keys( ctx, &keys_ref);
+      r = mulle_js_objc_sort_keys( ctx, &keys_ref);
    if( ! r)
    {
-      n = mjs_objc_array_length( ctx, keys_ref.val);
+      n = mulle_js_objc_array_length( ctx, keys_ref.val);
       if( n < 0)
          r = 1;
    }
@@ -466,7 +466,7 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
          break;
       }
 
-      c = mjs_objc_copy_cstring( ctx, key_ref.val, stack_buf,
+      c = mulle_js_objc_copy_cstring( ctx, key_ref.val, stack_buf,
                                  sizeof( stack_buf), &temps);
       if( ! c)
       {
@@ -476,9 +476,9 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
 
       /* the dictionary's own toString() is not an entry of it, the way a
          JS_DONTENUM property was not one for mujs */
-      if( mjs_objc_key_is_reserved( c))
+      if( mulle_js_objc_key_is_reserved( c))
       {
-         mjs_objc_temps_done( &temps);
+         mulle_js_objc_temps_done( &temps);
          continue;
       }
 
@@ -506,7 +506,7 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
       if( JS_IsBool( v) || JS_IsNumber( ctx, v) || JS_IsString( ctx, v))
       {
          value_ref.val = JS_ToString( ctx, v);
-         c = mjs_objc_copy_cstring( ctx, value_ref.val, stack_buf,
+         c = mulle_js_objc_copy_cstring( ctx, value_ref.val, stack_buf,
                                     sizeof( stack_buf), &temps);
          if( ! c)
          {
@@ -520,13 +520,13 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
 
       /* the text holds the bytes now and the temp list is small, so this
          iteration's copies are released again */
-      mjs_objc_temps_done( &temps);
+      mulle_js_objc_temps_done( &temps);
    }
 
    if( ! r)
       [text appendString:@"}"];
 
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
    JS_DeleteGCRef( ctx, &value_ref);
    JS_DeleteGCRef( ctx, &key_ref);
    JS_DeleteGCRef( ctx, &keys_ref);
@@ -550,12 +550,12 @@ static JSValue   mjs_objc_dictionary_toString( JSContext *ctx, JSValue *this_val
  * a property of the object. mquickjs cannot do that: a property carries no
  * attributes, and its Object.defineProperty() ignores the descriptor's
  * enumerable flag, so this property is enumerable however it is created. The
- * name is reserved instead -- see mjs_objc_key_is_reserved() and
- * MJS_DICTIONARY_TOSTRING.
+ * name is reserved instead -- see mulle_js_objc_key_is_reserved() and
+ * MULLE_JS_DICTIONARY_TOSTRING.
  *
  * Returns 0 on success, -1 with an exception pending otherwise.
  */
-static int   mjs_objc_attach_dictionary_toString( JSContext *ctx, JSValue obj)
+static int   mulle_js_objc_attach_dictionary_toString( JSContext *ctx, JSValue obj)
 {
    JSGCRef   obj_ref;
    JSGCRef   fn_ref;
@@ -564,12 +564,12 @@ static int   mjs_objc_attach_dictionary_toString( JSContext *ctx, JSValue obj)
    JS_AddGCRef( ctx, &obj_ref);
    JS_AddGCRef( ctx, &fn_ref);
    obj_ref.val = obj;
-   fn_ref.val  = JS_NewCFunction( ctx, mjs_objc_dictionary_toString,
-                                  MJS_DICTIONARY_TOSTRING, 0);
+   fn_ref.val  = JS_NewCFunction( ctx, mulle_js_objc_dictionary_toString,
+                                  MULLE_JS_DICTIONARY_TOSTRING, 0);
 
    rval = JS_EXCEPTION;
    if( ! JS_IsException( fn_ref.val))
-      rval = JS_SetPropertyStr( ctx, obj_ref.val, MJS_DICTIONARY_TOSTRING,
+      rval = JS_SetPropertyStr( ctx, obj_ref.val, MULLE_JS_DICTIONARY_TOSTRING,
                                 fn_ref.val);
 
    JS_DeleteGCRef( ctx, &fn_ref);
@@ -585,7 +585,7 @@ static int   mjs_objc_attach_dictionary_toString( JSContext *ctx, JSValue obj)
  * and everything else is wrapped as an "id" userdata that can be used as a
  * receiver or argument of further calls.
  */
-static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
+static JSValue   mulle_js_objc_value_from_object( JSContext *ctx, id obj)
 {
    JSGCRef   array_ref;
    id        value;
@@ -634,7 +634,7 @@ static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
       {
          JSValue   elem;
 
-         elem = mjs_objc_value_from_object( ctx, value);
+         elem = mulle_js_objc_value_from_object( ctx, value);
          JS_SetPropertyUint32( ctx, array_ref.val, (uint32_t) i, elem);
          ++i;
       }
@@ -654,7 +654,7 @@ static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
          value = [obj objectForKey:key];
          JS_SetPropertyStr( ctx, array_ref.val,
                             [[key description] UTF8String],
-                            mjs_objc_value_from_object( ctx, value));
+                            mulle_js_objc_value_from_object( ctx, value));
       }
 
       /*
@@ -662,7 +662,7 @@ static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
        * `print('value: ' + dict.toString())` print the dictionary instead of
        * "[object Object]".
        */
-      if( mjs_objc_attach_dictionary_toString( ctx, array_ref.val))
+      if( mulle_js_objc_attach_dictionary_toString( ctx, array_ref.val))
       {
          JS_PopGCRef( ctx, &array_ref);
          return( JS_EXCEPTION);
@@ -676,7 +676,7 @@ static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
       break;
    }
 
-   return( mjs_objc_value_from_object_userdata( ctx, obj));
+   return( mulle_js_objc_value_from_object_userdata( ctx, obj));
 }
 
 
@@ -691,8 +691,8 @@ static JSValue   mjs_objc_value_from_object( JSContext *ctx, id obj)
  * the file. It is refused rather than passed through, so a caller gets a clear
  * error instead of a partially converted argument.
  */
-static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
-                                        struct mjs_objc_temps *temps)
+static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
+                                        struct mulle_js_objc_temps *temps)
 {
    JSCStringBuf            buf;
    JSGCRef                 elem_ref;
@@ -706,7 +706,7 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
    int                     n;
 
    if( JS_IsException( v))
-      return( MJS_NO_OBJECT);
+      return( MULLE_JS_NO_OBJECT);
 
    if( JS_IsNull( v))
       return( [NSNull null]);
@@ -717,15 +717,15 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
    if( JS_IsNumber( ctx, v))
    {
       if( JS_ToNumber( ctx, &d, v))
-         return( MJS_NO_OBJECT);
+         return( MULLE_JS_NO_OBJECT);
       return( [NSNumber numberWithDouble:d]);
    }
 
    if( JS_IsString( ctx, v))
    {
-      c = mjs_objc_copy_cstring( ctx, v, stack_buf, sizeof( stack_buf), temps);
+      c = mulle_js_objc_copy_cstring( ctx, v, stack_buf, sizeof( stack_buf), temps);
       if( ! c)
-         return( MJS_NO_OBJECT);
+         return( MULLE_JS_NO_OBJECT);
       /* built from the copy, never from the JS string: see the file comment */
       s = [NSString stringWithUTF8String:c];
       return( s);
@@ -733,9 +733,9 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
 
    if( JS_IsArray( ctx, v))
    {
-      n = mjs_objc_array_length( ctx, v);
+      n = mulle_js_objc_array_length( ctx, v);
       if( n < 0)
-         return( MJS_NO_OBJECT);
+         return( MULLE_JS_NO_OBJECT);
 
       array = [NSMutableArray arrayWithCapacity:(NSUInteger) n];
 
@@ -743,11 +743,11 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
       for( i = 0; i < n; i++)
       {
          elem_ref.val = JS_GetPropertyUint32( ctx, v, (uint32_t) i);
-         obj          = mjs_objc_object_from_value( ctx, elem_ref.val, temps);
-         if( obj == MJS_NO_OBJECT)
+         obj          = mulle_js_objc_object_from_value( ctx, elem_ref.val, temps);
+         if( obj == MULLE_JS_NO_OBJECT)
          {
             JS_DeleteGCRef( ctx, &elem_ref);
-            return( MJS_NO_OBJECT);
+            return( MULLE_JS_NO_OBJECT);
          }
          [array addObject:obj];
       }
@@ -759,7 +759,7 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
     * A plain JavaScript object becomes an NSMutableDictionary.
     *
     * The keys have to come from the VM, because mquickjs cannot enumerate an
-    * object from C -- see mjs_objc_object_keys(). A value that cannot be
+    * object from C -- see mulle_js_objc_object_keys(). A value that cannot be
     * converted fails the whole dictionary, as it did in the mujs version,
     * rather than leaving a hole in it.
     */
@@ -782,10 +782,10 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
 
       dict = [NSMutableDictionary dictionary];
       n    = 0;
-      r    = mjs_objc_object_keys( ctx, v, &keys_ref);
+      r    = mulle_js_objc_object_keys( ctx, v, &keys_ref);
       if( ! r)
       {
-         n = mjs_objc_array_length( ctx, keys_ref.val);
+         n = mulle_js_objc_array_length( ctx, keys_ref.val);
          if( n < 0)
             r = 1;
       }
@@ -802,7 +802,7 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
             break;
          }
 
-         c = mjs_objc_copy_cstring( ctx, key_ref.val, stack_buf,
+         c = mulle_js_objc_copy_cstring( ctx, key_ref.val, stack_buf,
                                     sizeof( stack_buf), temps);
          if( ! c)
          {
@@ -819,18 +819,18 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
 
          /*
           * The bridge's own marker. An object that came from an NSDictionary
-          * carries the toString() that mjs_objc_attach_dictionary_toString()
+          * carries the toString() that mulle_js_objc_attach_dictionary_toString()
           * gave it, and it cannot be made non enumerable, so it has to be
           * recognised here rather than filtered out by the engine. Only a
           * function is skipped: a value of the caller's own that happens to
           * have the same name is data like any other.
           */
-         if( mjs_objc_key_is_reserved( c) &&
+         if( mulle_js_objc_key_is_reserved( c) &&
              JS_IsFunction( ctx, value_ref.val))
             continue;
 
-         obj = mjs_objc_object_from_value( ctx, value_ref.val, temps);
-         if( obj == MJS_NO_OBJECT)
+         obj = mulle_js_objc_object_from_value( ctx, value_ref.val, temps);
+         if( obj == MULLE_JS_NO_OBJECT)
          {
             r = 1;
             break;
@@ -845,7 +845,7 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
       JS_DeleteGCRef( ctx, &keys_ref);
 
       if( r)
-         return( MJS_NO_OBJECT);
+         return( MULLE_JS_NO_OBJECT);
       return( dict);
    }
 
@@ -856,7 +856,7 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
       return( (id) JS_GetOpaque( ctx, v));
 
    (void) buf;
-   return( MJS_NO_OBJECT);
+   return( MULLE_JS_NO_OBJECT);
 }
 
 
@@ -872,10 +872,10 @@ static id   mjs_objc_object_from_value( JSContext *ctx, JSValue v,
  *
  * Returns 0 on success, -1 if the value cannot be converted.
  */
-static int   mjs_objc_build_argument( JSContext *ctx,
+static int   mulle_js_objc_build_argument( JSContext *ctx,
                                       struct mulle_metaabi_writer *ap,
                                       char **ptype, JSValue v,
-                                      struct mjs_objc_temps *temps)
+                                      struct mulle_js_objc_temps *temps)
 {
    JSCStringBuf   buf;
    JSGCRef        elem_ref;
@@ -895,8 +895,8 @@ static int   mjs_objc_build_argument( JSContext *ctx,
    switch( *type)
    {
    case _C_ID :
-      obj = mjs_objc_object_from_value( ctx, v, temps);
-      if( obj == MJS_NO_OBJECT)
+      obj = mulle_js_objc_object_from_value( ctx, v, temps);
+      if( obj == MULLE_JS_NO_OBJECT)
          return( -1);
       mulle_metaabi_push_pointer( ap[0], obj);
       return( 0);
@@ -910,7 +910,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
    case _C_CHARPTR :
       if( ! JS_IsString( ctx, v))
          return( -1);
-      c = mjs_objc_copy_cstring( ctx, v, stack_buf, sizeof( stack_buf), temps);
+      c = mulle_js_objc_copy_cstring( ctx, v, stack_buf, sizeof( stack_buf), temps);
       if( ! c)
          return( -1);
       mulle_metaabi_push_pointer( ap[0], c);
@@ -1015,7 +1015,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
       if( ! JS_IsArray( ctx, v))
          return( -1);
       ++type;
-      n = mjs_objc_array_length( ctx, v);
+      n = mulle_js_objc_array_length( ctx, v);
       if( n < 0)
          return( -1);
 
@@ -1023,7 +1023,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
       for( i = 0; i < n; i++)
       {
          elem_ref.val = JS_GetPropertyUint32( ctx, v, (uint32_t) i);
-         if( mjs_objc_build_argument( ctx, ap, &type, elem_ref.val, temps))
+         if( mulle_js_objc_build_argument( ctx, ap, &type, elem_ref.val, temps))
          {
             JS_DeleteGCRef( ctx, &elem_ref);
             return( -1);
@@ -1037,7 +1037,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
       if( ! JS_IsArray( ctx, v))
          return( -1);
 
-      n = mjs_objc_array_length( ctx, v);
+      n = mulle_js_objc_array_length( ctx, v);
       if( n < 0)
          return( -1);
 
@@ -1050,7 +1050,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
       {
          ++type;
          elem_ref.val = JS_GetPropertyUint32( ctx, v, (uint32_t) i);
-         if( mjs_objc_build_argument( ctx, ap, &type, elem_ref.val, temps))
+         if( mulle_js_objc_build_argument( ctx, ap, &type, elem_ref.val, temps))
          {
             JS_DeleteGCRef( ctx, &elem_ref);
             return( -1);
@@ -1068,7 +1068,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
       /* only the first member is written: a union's members overlap, and the
          MetaABI passes the largest, so the first is the one to fill */
       ++type;
-      return( mjs_objc_build_argument( ctx, ap, &type, v, temps));
+      return( mulle_js_objc_build_argument( ctx, ap, &type, v, temps));
 
    default :
       (void) buf;
@@ -1081,7 +1081,7 @@ static int   mjs_objc_build_argument( JSContext *ctx,
 /*
  * The MetaABI struct return, as a JavaScript value.
  */
-static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
+static JSValue   mulle_js_objc_value_from_metaabi( JSContext *ctx, char *type,
                                               struct mulle_metaabi_reader *ap)
 {
    JSGCRef   array_ref;
@@ -1097,7 +1097,7 @@ static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
    {
    case _C_ID :
       obj = mulle_metaabi_next_pointer( ap[0], id);
-      return( mjs_objc_value_from_object( ctx, obj));
+      return( mulle_js_objc_value_from_object( ctx, obj));
 
    case _C_PTR :
       return( mulle_js_marshal_new_voidptr_userdata( ctx,
@@ -1174,7 +1174,7 @@ static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
       {
          JSValue   elem;
 
-         elem = mjs_objc_value_from_metaabi( ctx, s, ap);
+         elem = mulle_js_objc_value_from_metaabi( ctx, s, ap);
          if( JS_IsException( elem))
          {
             JS_PopGCRef( ctx, &array_ref);
@@ -1202,7 +1202,7 @@ static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
       {
          JSValue   elem;
 
-         elem = mjs_objc_value_from_metaabi( ctx, s, ap);
+         elem = mulle_js_objc_value_from_metaabi( ctx, s, ap);
          if( JS_IsException( elem))
          {
             JS_PopGCRef( ctx, &array_ref);
@@ -1229,7 +1229,7 @@ static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
       while( *s != _C_UNION_E)
       {
          if( i == 0)
-            return( mjs_objc_value_from_metaabi( ctx, s, ap));
+            return( mulle_js_objc_value_from_metaabi( ctx, s, ap));
          ++i;
          s = _mulle_objc_signature_supply_typeinfo( s, NULL, NULL);
       }
@@ -1248,14 +1248,14 @@ static JSValue   mjs_objc_value_from_metaabi( JSContext *ctx, char *type,
  * pointer register, which includes ints, chars and pointers, so the type
  * encoding decides how to read it.
  */
-static JSValue   mjs_objc_value_from_voidptr( JSContext *ctx, char *type,
+static JSValue   mulle_js_objc_value_from_voidptr( JSContext *ctx, char *type,
                                               void *rval)
 {
    switch( *type)
    {
    case _C_CLASS :
    case _C_ID :
-      return( mjs_objc_value_from_object( ctx, rval));
+      return( mulle_js_objc_value_from_object( ctx, rval));
 
    case _C_PTR :
       return( mulle_js_marshal_new_voidptr_userdata( ctx, rval));
@@ -1288,7 +1288,7 @@ static JSValue   mjs_objc_value_from_voidptr( JSContext *ctx, char *type,
 }
 
 
-static JSValue   mjs_objc_too_few_arguments( JSContext *ctx, const char *selector)
+static JSValue   mulle_js_objc_too_few_arguments( JSContext *ctx, const char *selector)
 {
    if( selector)
       return( JS_ThrowTypeError( ctx, "too few arguments for selector \"%s\"",
@@ -1316,11 +1316,11 @@ static JSValue   mjs_objc_too_few_arguments( JSContext *ctx, const char *selecto
  * is what objc_call() passes, having been given a numeric selector rather than
  * a name.
  */
-static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
+static JSValue   mulle_js_objc_dispatch( JSContext *ctx, id obj, SEL sel,
                                    int nargs, JSValue *args, int stride,
                                    const char *selector)
 {
-   struct mjs_objc_temps                 temps;
+   struct mulle_js_objc_temps                 temps;
    struct mulle_metaabi_reader           reader;
    struct mulle_metaabi_writer           writer;
    struct mulle_objc_signatureenumerator rover;
@@ -1347,7 +1347,7 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
     * opaque pointer is NULL, which the conversion above cannot tell apart from
     * an object that failed to convert -- both arrive here as nil.
     */
-   if( ! obj || obj == MJS_NO_OBJECT)
+   if( ! obj || obj == MULLE_JS_NO_OBJECT)
       return( JS_UNDEFINED);
 
    cls    = _mulle_objc_object_get_isa( obj);
@@ -1398,14 +1398,14 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
             if( i >= nargs)
             {
                mulle_objc_signatureenumerator_done( &rover);
-               mjs_objc_temps_done( &temps);
-               return( mjs_objc_too_few_arguments( ctx, selector));
+               mulle_js_objc_temps_done( &temps);
+               return( mulle_js_objc_too_few_arguments( ctx, selector));
             }
-            if( mjs_objc_build_argument( ctx, &writer, &argInfo.type,
+            if( mulle_js_objc_build_argument( ctx, &writer, &argInfo.type,
                                          args[ i * stride], &temps))
             {
                mulle_objc_signatureenumerator_done( &rover);
-               mjs_objc_temps_done( &temps);
+               mulle_js_objc_temps_done( &temps);
                return( JS_ThrowTypeError( ctx,
                           "invalid argument #%d to method %s", i, descriptor->name));
             }
@@ -1437,16 +1437,16 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
          if( ! nargs)
          {
             mulle_objc_signatureenumerator_done( &rover);
-            mjs_objc_temps_done( &temps);
-            return( mjs_objc_too_few_arguments( ctx, selector));
+            mulle_js_objc_temps_done( &temps);
+            return( mulle_js_objc_too_few_arguments( ctx, selector));
          }
 
          vparam = NULL;
          writer = mulle_metaabi_writer_make( &vparam);
-         if( mjs_objc_build_argument( ctx, &writer, &argInfo.type, args[ 0], &temps))
+         if( mulle_js_objc_build_argument( ctx, &writer, &argInfo.type, args[ 0], &temps))
          {
             mulle_objc_signatureenumerator_done( &rover);
-            mjs_objc_temps_done( &temps);
+            mulle_js_objc_temps_done( &temps);
             return( JS_ThrowTypeError( ctx, "invalid argument to method %s",
                                        descriptor->name));
          }
@@ -1477,11 +1477,11 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
          /* the callee wrote the struct into the buffer the caller provided,
             which is `param`, not `rval` */
          reader = mulle_metaabi_reader_make( param);
-         result = mjs_objc_value_from_metaabi( ctx, rvalInfo.type, &reader);
+         result = mulle_js_objc_value_from_metaabi( ctx, rvalInfo.type, &reader);
          break;
 
       case mulle_metaabi_param_void_pointer :
-         result = mjs_objc_value_from_voidptr( ctx, rvalInfo.type, rval);
+         result = mulle_js_objc_value_from_voidptr( ctx, rvalInfo.type, rval);
          break;
 
       default :
@@ -1490,7 +1490,7 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
       }
 
       /* the copies made for char * arguments have been consumed by the call */
-      mjs_objc_temps_done( &temps);
+      mulle_js_objc_temps_done( &temps);
       return( result);
    }
 }
@@ -1522,7 +1522,7 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
  * the call, so the error message is written here rather than by the caller --
  * callers free their copy of the name on the way out.
  */
-static JSValue   mjs_objc_class_lookup( JSContext *ctx, const char *name,
+static JSValue   mulle_js_objc_class_lookup( JSContext *ctx, const char *name,
                                         void *opaque)
 {
    Class   cls;
@@ -1533,7 +1533,7 @@ static JSValue   mjs_objc_class_lookup( JSContext *ctx, const char *name,
    if( ! cls)
       return( JS_ThrowTypeError( ctx, "unknown class \"%s\"", name));
 
-   return( mjs_objc_value_from_object_userdata( ctx, cls));
+   return( mulle_js_objc_value_from_object_userdata( ctx, cls));
 }
 
 
@@ -1544,14 +1544,14 @@ static JSValue   mjs_objc_class_lookup( JSContext *ctx, const char *name,
  * what JS_NewCFunction() is for: the bridge keeps its host functions here, and
  * the library only has to declare the two wrapper classes.
  */
-static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_getClass( JSContext *ctx, JSValue *this_val,
                                     int argc, JSValue *argv)
 {
    JSGCRef       name_ref;
    JSValue       result;
    char          *c;
    char          stack_buf[ 256];
-   struct mjs_objc_temps   temps;
+   struct mulle_js_objc_temps   temps;
 
    (void) this_val;
 
@@ -1562,7 +1562,7 @@ static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
 
    JS_AddGCRef( ctx, &name_ref);
    name_ref.val = argv[ 0];
-   c = mjs_objc_copy_cstring( ctx, name_ref.val, stack_buf, sizeof( stack_buf),
+   c = mulle_js_objc_copy_cstring( ctx, name_ref.val, stack_buf, sizeof( stack_buf),
                               &temps);
    if( ! c)
    {
@@ -1572,8 +1572,8 @@ static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
 
    /* the copy has to outlive the lookup: the hook writes the error message
       while `c` is still there, and temps_done() frees it */
-   result = mjs_objc_class_lookup( ctx, c, NULL);
-   mjs_objc_temps_done( &temps);
+   result = mulle_js_objc_class_lookup( ctx, c, NULL);
+   mulle_js_objc_temps_done( &temps);
    JS_DeleteGCRef( ctx, &name_ref);
    return( result);
 }
@@ -1592,7 +1592,7 @@ static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
  * mulle_objc_..._create_...: a send must not add selectors to the runtime, and
  * an unknown one is an error the caller gets to see.
  */
-static JSValue   mjs_objc_send( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_send( JSContext *ctx, JSValue *this_val,
                                 const char *selector, int argc, JSValue *argv,
                                 void *opaque)
 {
@@ -1600,10 +1600,10 @@ static JSValue   mjs_objc_send( JSContext *ctx, JSValue *this_val,
 
    (void) opaque;
 
-   obj = MJS_NO_OBJECT;
+   obj = MULLE_JS_NO_OBJECT;
    if( JS_GetClassID( ctx, *this_val) == MULLE_JS_ID_USERDATA_CLASS)
       obj = (id) JS_GetOpaque( ctx, *this_val);
-   if( ! obj || obj == MJS_NO_OBJECT)
+   if( ! obj || obj == MULLE_JS_NO_OBJECT)
       /*
        * Not an Objective-C object. JavaScript has no nil to hand back, so an
        * unresolvable receiver is undefined -- which is also what a send to a
@@ -1611,7 +1611,7 @@ static JSValue   mjs_objc_send( JSContext *ctx, JSValue *this_val,
        */
       return( JS_UNDEFINED);
 
-   return( mjs_objc_dispatch( ctx, obj,
+   return( mulle_js_objc_dispatch( ctx, obj,
                               mulle_objc_methodid_from_string( (char *) selector),
                               argc / 2, argv + 1, 2, selector));
 }
@@ -1625,10 +1625,10 @@ static JSValue   mjs_objc_send( JSContext *ctx, JSValue *this_val,
  * There is no selector name to report, which is the only reason this needs a
  * dispatch call of its own instead of a join like objc().
  */
-static JSValue   mjs_objc_call( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_call( JSContext *ctx, JSValue *this_val,
                                 int argc, JSValue *argv)
 {
-   struct mjs_objc_temps   temps;
+   struct mulle_js_objc_temps   temps;
    id                      obj;
    int                     sel;
 
@@ -1639,18 +1639,18 @@ static JSValue   mjs_objc_call( JSContext *ctx, JSValue *this_val,
                  "objc_call() needs a receiver and a selector"));
 
    temps.n = 0;
-   obj     = mjs_objc_object_from_value( ctx, argv[ 0], &temps);
+   obj     = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps);
    /* the receiver's string copies were consumed when the object was made */
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
 
-   if( obj == MJS_NO_OBJECT)
+   if( obj == MULLE_JS_NO_OBJECT)
       return( JS_ThrowTypeError( ctx,
                  "objc_call(): the receiver is not an Objective-C object"));
 
    if( JS_ToInt32( ctx, &sel, argv[ 1]))
       return( JS_EXCEPTION);
 
-   return( mjs_objc_dispatch( ctx, obj, (SEL) (intptr_t) (unsigned int) sel,
+   return( mulle_js_objc_dispatch( ctx, obj, (SEL) (intptr_t) (unsigned int) sel,
                               argc - 2, argv + 2, 1, NULL));
 }
 
@@ -1662,10 +1662,10 @@ static JSValue   mjs_objc_call( JSContext *ctx, JSValue *this_val,
  * program that names a selector here means to make it usable, and a compiled
  * call site wants it registered before it asks for it.
  */
-static JSValue   mjs_objc_register_selector( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_register_selector( JSContext *ctx, JSValue *this_val,
                                             int argc, JSValue *argv)
 {
-   struct mjs_objc_temps   temps;
+   struct mulle_js_objc_temps   temps;
    SEL                     sel;
    char                    *c;
    char                    stack_buf[ 256];
@@ -1677,13 +1677,13 @@ static JSValue   mjs_objc_register_selector( JSContext *ctx, JSValue *this_val,
                  "objc_registerSelector() needs a selector name"));
 
    temps.n = 0;
-   c       = mjs_objc_copy_cstring( ctx, argv[ 0], stack_buf, sizeof( stack_buf),
+   c       = mulle_js_objc_copy_cstring( ctx, argv[ 0], stack_buf, sizeof( stack_buf),
                                     &temps);
    if( ! c)
       return( JS_EXCEPTION);
 
    sel = MulleObjCCreateSelectorUTF8String( c);
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
 
    return( JS_NewInt32( ctx, (int32_t) (intptr_t) sel));
 }
@@ -1703,10 +1703,10 @@ static JSValue   mjs_objc_register_selector( JSContext *ctx, JSValue *this_val,
  * as one; anything else stays a value. Use objc_getClass() when that ambiguity
  * matters.
  */
-static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_eval( JSContext *ctx, JSValue *this_val,
                                 int argc, JSValue *argv)
 {
-   struct mjs_objc_temps   temps;
+   struct mulle_js_objc_temps   temps;
    JSCStringBuf            scratch;
    char                    stack_buf[ 256];
    char                    sel_buf[ 512];
@@ -1747,7 +1747,7 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
       name = JS_ToCStringLen( ctx, &frag_len, argv[ i], &scratch);
       if( ! name)
       {
-         mjs_objc_temps_done( &temps);
+         mulle_js_objc_temps_done( &temps);
          return( JS_EXCEPTION);
       }
 
@@ -1756,7 +1756,7 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
       takes_argument = frag_len && name[ frag_len - 1] == ':';
       if( sel_len + frag_len + 1 > sizeof( sel_buf))
       {
-         mjs_objc_temps_done( &temps);
+         mulle_js_objc_temps_done( &temps);
          return( JS_ThrowTypeError( ctx, "selector is too long for objc()"));
       }
       memcpy( sel_buf + sel_len, name, frag_len);
@@ -1768,7 +1768,7 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
          break;
       if( i >= argc)
       {
-         mjs_objc_temps_done( &temps);
+         mulle_js_objc_temps_done( &temps);
          return( JS_ThrowTypeError( ctx,
                     "missing argument for selector \"%s\"", sel_buf));
       }
@@ -1776,14 +1776,14 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
    }
    nargs = (i - 1) / 2;
 
-   obj = MJS_NO_OBJECT;
+   obj = MULLE_JS_NO_OBJECT;
    if( JS_IsString( ctx, argv[ 0]))
    {
-      c = mjs_objc_copy_cstring( ctx, argv[ 0], stack_buf, sizeof( stack_buf),
+      c = mulle_js_objc_copy_cstring( ctx, argv[ 0], stack_buf, sizeof( stack_buf),
                                  &temps);
       if( ! c)
       {
-         mjs_objc_temps_done( &temps);
+         mulle_js_objc_temps_done( &temps);
          return( JS_EXCEPTION);
       }
       cls = MulleObjCLookupClassByNameUTF8String( c);
@@ -1791,20 +1791,20 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
          obj = cls;
    }
 
-   if( obj == MJS_NO_OBJECT)
-      obj = mjs_objc_object_from_value( ctx, argv[ 0], &temps);
+   if( obj == MULLE_JS_NO_OBJECT)
+      obj = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps);
 
-   if( obj == MJS_NO_OBJECT)
+   if( obj == MULLE_JS_NO_OBJECT)
    {
-      mjs_objc_temps_done( &temps);
+      mulle_js_objc_temps_done( &temps);
       return( JS_ThrowTypeError( ctx,
                  "objc(): the receiver is not an Objective-C object"));
    }
 
    sel  = mulle_objc_methodid_from_string( sel_buf);
-   rval = mjs_objc_dispatch( ctx, obj, sel, nargs, argv + 2, 2, sel_buf);
+   rval = mulle_js_objc_dispatch( ctx, obj, sel, nargs, argv + 2, 2, sel_buf);
 
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
    return( rval);
 }
 
@@ -1826,7 +1826,7 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
  * so one C function is a valid implementation for *every* JavaScript method.
  * It converts _param into JavaScript values according to the method's
  * signature, calls the function and converts the result back -- which is the
- * argument conversion of mjs_objc_dispatch() read backwards, and so reuses it
+ * argument conversion of mulle_js_objc_dispatch() read backwards, and so reuses it
  * instead of duplicating it.
  *
  * The class is then given a one method methodlist whose implementation is that
@@ -1856,7 +1856,7 @@ static JSValue   mjs_objc_eval( JSContext *ctx, JSValue *this_val,
  * NULL, which is what makes it unusable, and registering the same class and
  * selector again reuses the slot.
  */
-struct mjs_objc_method
+struct mulle_js_objc_method
 {
    struct _mulle_objc_universe   *universe;
    JSContext                     *ctx;
@@ -1866,9 +1866,9 @@ struct mjs_objc_method
 };
 
 
-static struct mjs_objc_method   *mjs_objc_method_table;
-static unsigned int             mjs_objc_method_n;
-static unsigned int             mjs_objc_method_capacity;
+static struct mulle_js_objc_method   *mulle_js_objc_method_table;
+static unsigned int             mulle_js_objc_method_n;
+static unsigned int             mulle_js_objc_method_capacity;
 
 
 /*
@@ -1879,17 +1879,17 @@ static unsigned int             mjs_objc_method_capacity;
  * the registration path, which is allowed to revive such an entry, asks for
  * any entry at all.
  */
-static struct mjs_objc_method   *
-   mjs_objc_method_find( struct _mulle_objc_universe *universe,
+static struct mulle_js_objc_method   *
+   mulle_js_objc_method_find( struct _mulle_objc_universe *universe,
                          mulle_objc_classid_t classid,
                          mulle_objc_methodid_t methodid,
                          int usable)
 {
-   struct mjs_objc_method   *p;
+   struct mulle_js_objc_method   *p;
    unsigned int             i;
 
-   p = mjs_objc_method_table;
-   for( i = 0; i < mjs_objc_method_n; i++, p++)
+   p = mulle_js_objc_method_table;
+   for( i = 0; i < mulle_js_objc_method_n; i++, p++)
    {
       if( p->universe != universe)
          continue;
@@ -1913,15 +1913,15 @@ static struct mjs_objc_method   *
  * the next argument allocates, and the collector moves what it finds, so an
  * argument that is not registered is stale by the time the call happens.
  */
-struct mjs_objc_methodargs
+struct mulle_js_objc_methodargs
 {
-   JSGCRef   args[ MJS_MAX_ARGS];
+   JSGCRef   args[ MULLE_JS_MAX_ARGS];
    int       n;
 };
 
 
-static void   mjs_objc_methodargs_done( JSContext *ctx,
-                                        struct mjs_objc_methodargs *args)
+static void   mulle_js_objc_methodargs_done( JSContext *ctx,
+                                        struct mulle_js_objc_methodargs *args)
 {
    while( args->n)
       JS_DeleteGCRef( ctx, &args->args[ --args->n]);
@@ -1938,16 +1938,16 @@ static void   mjs_objc_methodargs_done( JSContext *ctx,
  * a zeroed return value (nil, 0, an empty struct); the alternative is a broken
  * JavaScript method taking the process down.
  */
-static void   *mjs_objc_method_trampoline( void *self,
+static void   *mulle_js_objc_method_trampoline( void *self,
                                            mulle_objc_methodid_t _cmd,
                                            void *_param)
 {
-   auto struct mjs_objc_methodargs           args;
+   auto struct mulle_js_objc_methodargs           args;
    JSGCRef                                   receiver_ref;
    JSGCRef                                   rval_ref;
    JSValue                                   rval;
    JSValue                                   value;
-   struct mjs_objc_method                    *entry;
+   struct mulle_js_objc_method                    *entry;
    struct mulle_metaabi_reader               reader;
    struct mulle_metaabi_writer               writer;
    struct mulle_objc_signatureenumerator     rover;
@@ -1960,7 +1960,7 @@ static void   *mjs_objc_method_trampoline( void *self,
    struct _mulle_objc_method                 *method;
    enum mulle_metaabi_param                  paramKind;
    enum mulle_metaabi_param                  rvalKind;
-   struct mjs_objc_temps                     temps;
+   struct mulle_js_objc_temps                     temps;
    JSContext                                 *ctx;
    char                                      *signature;
    void                                      *result;
@@ -1978,7 +1978,7 @@ static void   *mjs_objc_method_trampoline( void *self,
    entry = NULL;
    for( cls = isa; cls; cls = _mulle_objc_class_get_superclass( cls))
    {
-      entry = mjs_objc_method_find( universe,
+      entry = mulle_js_objc_method_find( universe,
                                     _mulle_objc_class_get_classid( cls),
                                     _cmd, 1);
       if( entry)
@@ -2017,7 +2017,7 @@ static void   *mjs_objc_method_trampoline( void *self,
    /*
     * Gather the arguments out of _param. A MetaABI struct is walked with a
     * reader; for a void * sized parameter the pointer *is* the value, which is
-    * what mjs_objc_value_from_voidptr() reads.
+    * what mulle_js_objc_value_from_voidptr() reads.
     */
    reader = mulle_metaabi_reader_make( _param);
 
@@ -2029,7 +2029,7 @@ static void   *mjs_objc_method_trampoline( void *self,
 
       while( _mulle_objc_signatureenumerator_next( &rover, &info))
       {
-         if( args.n >= MJS_MAX_ARGS)
+         if( args.n >= MULLE_JS_MAX_ARGS)
          {
             mulle_objc_signatureenumerator_done( &rover);
             mulle_printf( "MulleJS: %s has too many arguments\n",
@@ -2044,9 +2044,9 @@ static void   *mjs_objc_method_trampoline( void *self,
          ++args.n;
 
          if( paramKind == mulle_metaabi_param_struct)
-            value = mjs_objc_value_from_metaabi( ctx, info.type, &reader);
+            value = mulle_js_objc_value_from_metaabi( ctx, info.type, &reader);
          else
-            value = mjs_objc_value_from_voidptr( ctx, info.type, _param);
+            value = mulle_js_objc_value_from_voidptr( ctx, info.type, _param);
 
          if( JS_IsException( value))
          {
@@ -2066,7 +2066,7 @@ static void   *mjs_objc_method_trampoline( void *self,
     * is an Objective-C object to JavaScript: it can be sent to with objc() and
     * answers isa queries.
     */
-   receiver_ref.val = mjs_objc_value_from_object_userdata( ctx, self);
+   receiver_ref.val = mulle_js_objc_value_from_object_userdata( ctx, self);
    if( JS_IsException( receiver_ref.val))
    {
       mulle_printf( "MulleJS: cannot wrap the receiver of %s\n",
@@ -2118,7 +2118,7 @@ static void   *mjs_objc_method_trampoline( void *self,
    case mulle_metaabi_param_void_pointer :
       vparam = NULL;
       writer = mulle_metaabi_writer_make( &vparam);
-      if( mjs_objc_build_argument( ctx, &writer, &rvalInfo.type,
+      if( mulle_js_objc_build_argument( ctx, &writer, &rvalInfo.type,
                                    rval_ref.val, &temps))
       {
          mulle_printf( "MulleJS: cannot convert the return value of %s\n",
@@ -2130,7 +2130,7 @@ static void   *mjs_objc_method_trampoline( void *self,
 
    case mulle_metaabi_param_struct :
       writer = mulle_metaabi_writer_make( _param);
-      if( mjs_objc_build_argument( ctx, &writer, &rvalInfo.type,
+      if( mulle_js_objc_build_argument( ctx, &writer, &rvalInfo.type,
                                    rval_ref.val, &temps))
       {
          mulle_printf( "MulleJS: cannot convert the return value of %s\n",
@@ -2148,8 +2148,8 @@ cleanup:
    /* the copies made for char * arguments have been consumed by the call, and
       every reference into the engine has to go again -- except the one in the
       table, which is the point of keeping the function there */
-   mjs_objc_temps_done( &temps);
-   mjs_objc_methodargs_done( ctx, &args);
+   mulle_js_objc_temps_done( &temps);
+   mulle_js_objc_methodargs_done( ctx, &args);
    JS_DeleteGCRef( ctx, &rval_ref);
    JS_DeleteGCRef( ctx, &receiver_ref);
    return( result);
@@ -2166,13 +2166,13 @@ cleanup:
  * the interpreter that defined it, and this turns the end of the interpreter
  * into a message instead of a dangling pointer.
  */
-static void   mjs_objc_uninit( JSContext *ctx)
+static void   mulle_js_objc_uninit( JSContext *ctx)
 {
-   struct mjs_objc_method   *p;
+   struct mulle_js_objc_method   *p;
    unsigned int             i;
 
-   p = mjs_objc_method_table;
-   for( i = 0; i < mjs_objc_method_n; i++, p++)
+   p = mulle_js_objc_method_table;
+   for( i = 0; i < mulle_js_objc_method_n; i++, p++)
    {
       if( p->ctx != ctx)
          continue;
@@ -2197,11 +2197,11 @@ static void   mjs_objc_uninit( JSContext *ctx)
  * the trampoline reads the function out of the table, so the replacement is the
  * one that takes effect.
  */
-static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
                                       int argc, JSValue *argv)
 {
-   struct mjs_objc_method           *entry;
-   struct mjs_objc_method           *table;
+   struct mulle_js_objc_method           *entry;
+   struct mulle_js_objc_method           *table;
    struct _mulle_objc_methodlist    *list;
    struct _mulle_objc_method        *method;
    struct _mulle_objc_universe      *universe;
@@ -2212,7 +2212,7 @@ static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
    JSGCRef                          class_ref;
    JSGCRef                          selector_ref;
    JSGCRef                          signature_ref;
-   struct mjs_objc_temps            temps;
+   struct mulle_js_objc_temps            temps;
    char                             class_buf[ 256];
    char                             selector_buf[ 256];
    char                             signature_buf[ 256];
@@ -2243,11 +2243,11 @@ static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
    selector_ref.val  = argv[ 1];
    signature_ref.val = argv[ 2];
 
-   classname = mjs_objc_copy_cstring( ctx, class_ref.val, class_buf,
+   classname = mulle_js_objc_copy_cstring( ctx, class_ref.val, class_buf,
                                       sizeof( class_buf), &temps);
-   selectorname = mjs_objc_copy_cstring( ctx, selector_ref.val, selector_buf,
+   selectorname = mulle_js_objc_copy_cstring( ctx, selector_ref.val, selector_buf,
                                          sizeof( selector_buf), &temps);
-   signature = mjs_objc_copy_cstring( ctx, signature_ref.val, signature_buf,
+   signature = mulle_js_objc_copy_cstring( ctx, signature_ref.val, signature_buf,
                                       sizeof( signature_buf), &temps);
    if( ! classname || ! selectorname || ! signature)
       goto fail;
@@ -2265,7 +2265,7 @@ static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
    classid  = _mulle_objc_class_get_classid( cls);
    methodid = mulle_objc_methodid_from_string( selectorname);
 
-   entry = mjs_objc_method_find( universe, classid, methodid, 0);
+   entry = mulle_js_objc_method_find( universe, classid, methodid, 0);
    if( entry)
    {
       /* replacing: a method added earlier, whose interpreter may be gone */
@@ -2296,7 +2296,7 @@ static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
                                                                signature);
    method->descriptor.bits      = 0;
    method->value                = (mulle_objc_implementation_t)
-                                     mjs_objc_method_trampoline;
+                                     mulle_js_objc_method_trampoline;
 
    if( mulle_objc_class_add_methodlist( cls, list))
    {
@@ -2312,21 +2312,21 @@ static JSValue   mjs_objc_add_method( JSContext *ctx, JSValue *this_val,
     * failure of this kind should look like: the runtime was already given the
     * method and cannot be told otherwise.
     */
-   if( mjs_objc_method_n >= mjs_objc_method_capacity)
+   if( mulle_js_objc_method_n >= mulle_js_objc_method_capacity)
    {
-      capacity = mjs_objc_method_capacity ? mjs_objc_method_capacity * 2 : 8;
-      table    = realloc( mjs_objc_method_table,
-                          capacity * sizeof( struct mjs_objc_method));
+      capacity = mulle_js_objc_method_capacity ? mulle_js_objc_method_capacity * 2 : 8;
+      table    = realloc( mulle_js_objc_method_table,
+                          capacity * sizeof( struct mulle_js_objc_method));
       if( ! table)
       {
          JS_ThrowOutOfMemory( ctx);
          goto fail;
       }
-      mjs_objc_method_table    = table;
-      mjs_objc_method_capacity = capacity;
+      mulle_js_objc_method_table    = table;
+      mulle_js_objc_method_capacity = capacity;
    }
 
-   entry = &mjs_objc_method_table[ mjs_objc_method_n++];
+   entry = &mulle_js_objc_method_table[ mulle_js_objc_method_n++];
 
    entry->universe     = universe;
    entry->classid      = classid;
@@ -2340,14 +2340,14 @@ done:
    JS_DeleteGCRef( ctx, &signature_ref);
    JS_DeleteGCRef( ctx, &selector_ref);
    JS_DeleteGCRef( ctx, &class_ref);
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
    return( JS_UNDEFINED);
 
 fail:
    JS_DeleteGCRef( ctx, &signature_ref);
    JS_DeleteGCRef( ctx, &selector_ref);
    JS_DeleteGCRef( ctx, &class_ref);
-   mjs_objc_temps_done( &temps);
+   mulle_js_objc_temps_done( &temps);
    return( JS_EXCEPTION);
 }
 
@@ -2363,7 +2363,7 @@ fail:
  * standard library, which is what JS_NewCFunction() is for -- so adding one is a
  * change here and nowhere else.
  */
-static void   mjs_objc_register_global( JSContext *ctx, JSCFunction *func,
+static void   mulle_js_objc_register_global( JSContext *ctx, JSCFunction *func,
                                        const char *name, int length)
 {
    JSValue   fn;
@@ -2374,20 +2374,20 @@ static void   mjs_objc_register_global( JSContext *ctx, JSCFunction *func,
 }
 
 
-static void   mjs_objc_init( JSContext *ctx)
+static void   mulle_js_objc_init( JSContext *ctx)
 {
    JS_EnableObjectiveC( ctx, 1);
-   JS_SetObjCSendFunc( ctx, mjs_objc_send, NULL);
+   JS_SetObjCSendFunc( ctx, mulle_js_objc_send, NULL);
    /* a receiver written as a bare name is usually a class: only the runtime
       knows its classes, and one may appear at any time */
-   JS_SetObjCClassLookupFunc( ctx, mjs_objc_class_lookup, NULL);
+   JS_SetObjCClassLookupFunc( ctx, mulle_js_objc_class_lookup, NULL);
 
-   mjs_objc_register_global( ctx, mjs_objc_getClass, "objc_getClass", 1);
-   mjs_objc_register_global( ctx, mjs_objc_call, "objc_call", 2);
-   mjs_objc_register_global( ctx, mjs_objc_register_selector,
+   mulle_js_objc_register_global( ctx, mulle_js_objc_getClass, "objc_getClass", 1);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_call, "objc_call", 2);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_register_selector,
                              "objc_registerSelector", 1);
-   mjs_objc_register_global( ctx, mjs_objc_eval, "objc", 2);
-   mjs_objc_register_global( ctx, mjs_objc_add_method, "objc_addMethod", 4);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_eval, "objc", 2);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_add_method, "objc_addMethod", 4);
 }
 
 

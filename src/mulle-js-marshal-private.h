@@ -54,10 +54,10 @@
  * mquickjs user classes start at JS_CLASS_USER and JS_NewObjectClassUser()
  * requires class_id >= JS_CLASS_USER, so a wrapper class has to be declared in
  * the standard library the context is built with. MulleJS declares these two
- * (see src/mullejs_stdlib_ids-private.h); against the *stock* mqjs stdlib, which
+ * (see src/mulle_js_stdlib_ids-private.h); against the *stock* mqjs stdlib, which
  * declares none, they are refused rather than read out of bounds.
  *
- * These duplicate mullejs_stdlib_ids-private.h, which is the source of truth.
+ * These duplicate mulle_js_stdlib_ids-private.h, which is the source of truth.
  * They have to go: this header predates that one and is still used with the
  * stock library by marshalprobe, which relies on the count being small. See the
  * port notes for how to reconcile them.

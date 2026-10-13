@@ -54,7 +54,7 @@
 // objc_addMethod() and objc(). They are registered at runtime rather than
 // declared in a standard library, so a context has to be built with MulleJS's
 // own library only for the two userdata classes the bridge wraps values in (see
-// mullejs_stdlib_ids-private.h) -- without those, wrapping an Objective-C
+// mulle_js_stdlib_ids-private.h) -- without those, wrapping an Objective-C
 // object is refused by the engine.
 //
 // objc_addMethod() is the one that goes the other way: it gives a class an

@@ -69,7 +69,7 @@
 //
 // The host side of the generated standard library.
 //
-// The table in mullejs_stdlib-private.h names these by symbol, because a
+// The table in mulle_js_stdlib-private.h names these by symbol, because a
 // standard library is generated from a *program* -- the engine keeps no copy of
 // its own -- and the generator could not define what needs the engine. So the
 // embedding program defines them, and this is that definition for the library.
@@ -217,10 +217,10 @@ static JSValue   js_performance_now( JSContext *ctx, JSValue *this_val,
 // the host pointer means -- so building one from JavaScript is a mistake rather
 // than something to support.
 //
-// Non-static because mullejs_stdlib_ids-private.h declares it for the library;
+// Non-static because mulle_js_stdlib_ids-private.h declares it for the library;
 // see that file for why the generator could not define it itself.
 //
-JSValue   mjs_userdata_constructor( JSContext *ctx, JSValue *this_val,
+JSValue   mulle_js_userdata_constructor( JSContext *ctx, JSValue *this_val,
                                     int argc, JSValue *argv)
 {
    (void) this_val;
@@ -236,7 +236,7 @@ JSValue   mjs_userdata_constructor( JSContext *ctx, JSValue *this_val,
 // Included last: the table below takes the address of every function above, and
 // of js_objc_send() from the header.
 //
-#include "mullejs_stdlib-private.h"
+#include "mulle_js_stdlib-private.h"
 
 
 static const char *stacktrace_js =
@@ -361,7 +361,7 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
    if( ! _memory)
       return( nil);
 
-   _state = JS_NewContext( _memory, MULLE_JS_HEAP_SIZE, &mullejs_stdlib);
+   _state = JS_NewContext( _memory, MULLE_JS_HEAP_SIZE, &mulle_js_stdlib);
    if( ! _state)
    {
       free( _memory);

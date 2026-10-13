@@ -54,7 +54,7 @@
 //  the receiver, when the name turns out not to be a variable.
 //
 //  So `[NSString stringWithString:@"x"]` resolves NSString at the send, through
-//  the hook installed in mjs_objc_init(). The bridge used to install a global
+//  the hook installed in mulle_js_objc_init(). The bridge used to install a global
 //  per class instead, which resolved only what existed when the context was
 //  created, could not name a class whose name was already taken, and put the
 //  whole universe into the global object. Resolving per send needs none of
@@ -152,7 +152,7 @@
 //
 void   mulle_js_init_objc( JSContext *ctx)
 {
-   mjs_objc_init( ctx);
+   mulle_js_objc_init( ctx);
 }
 
 
@@ -166,7 +166,7 @@ void   mulle_js_init_objc( JSContext *ctx)
 //
 void   mulle_js_uninit_objc( JSContext *ctx)
 {
-   mjs_objc_uninit( ctx);
+   mulle_js_objc_uninit( ctx);
 }
 
 

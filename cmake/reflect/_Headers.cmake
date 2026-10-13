@@ -37,8 +37,8 @@ src/import-private.h
 set( PRIVATE_HEADERS
 src/mulle-js-marshal-private.h
 src/mulle-js-objc-call-private.h
-src/mullejs_stdlib_ids-private.h
-src/mullejs_stdlib-private.h
+src/mulle_js_stdlib_ids-private.h
+src/mulle_js_stdlib-private.h
 )
 
 #

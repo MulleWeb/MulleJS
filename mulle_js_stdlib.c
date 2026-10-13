@@ -1,12 +1,12 @@
 //
-//  mullejs_stdlib.c
+//  mulle_js_stdlib.c
 //  MulleJS
 //
 //  Generates MulleJS's own mquickjs standard library.
 //
-//      cc -I<fork> -o mullejs_stdlib mullejs_stdlib.c mquickjs_build.c
-//      ./mullejs_stdlib -a > mquickjs_atom.h    # engine atoms (see note)
-//      ./mullejs_stdlib    > mullejs_stdlib.h   # the library itself
+//      cc -I<fork> -o mulle_js_stdlib mulle_js_stdlib.c mquickjs_build.c
+//      ./mulle_js_stdlib -a > mquickjs_atom.h    # engine atoms (see note)
+//      ./mulle_js_stdlib    > mulle_js_stdlib.h   # the library itself
 //
 //  Why MulleJS needs its own: mquickjs takes the standard library as a
 //  parameter to JS_NewContext(), and JS_NewObjectClassUser() refuses any
@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include "mquickjs_build.h"
-#include "mullejs_stdlib_ids-private.h"
+#include "mulle_js_stdlib_ids-private.h"
 
 //
 // The two wrapper classes.
@@ -38,26 +38,26 @@
 // Their payload is a host pointer the engine never interprets, so there is
 // nothing for JavaScript to construct and no finalizer: the engine must never
 // release an Objective-C object, and a void * belongs to whoever passed it.
-// Constructing one from JavaScript is a mistake, and mjs_userdata_constructor
-// (see mullejs_stdlib_ids-private.h) throws -- it is only named here, the emitted
+// Constructing one from JavaScript is a mistake, and mulle_js_userdata_constructor
+// (see mulle_js_stdlib_ids-private.h) throws -- it is only named here, the emitted
 // library references it by symbol and the embedding program defines it.
 //
-static const JSPropDef mjs_id_proto[] = {
+static const JSPropDef mulle_js_id_proto[] = {
    JS_PROP_END,
 };
 
-static const JSPropDef mjs_voidptr_proto[] = {
+static const JSPropDef mulle_js_voidptr_proto[] = {
    JS_PROP_END,
 };
 
 
-static const JSClassDef mjs_id_class =
-   JS_CLASS_DEF( "id", 0, mjs_userdata_constructor,
-                 MULLE_JS_ID_USERDATA_CLASS, NULL, mjs_id_proto, NULL, NULL);
+static const JSClassDef mulle_js_id_class =
+   JS_CLASS_DEF( "id", 0, mulle_js_userdata_constructor,
+                 MULLE_JS_ID_USERDATA_CLASS, NULL, mulle_js_id_proto, NULL, NULL);
 
-static const JSClassDef mjs_voidptr_class =
-   JS_CLASS_DEF( "void *", 0, mjs_userdata_constructor,
-                 MULLE_JS_VOIDPTR_USERDATA_CLASS, NULL, mjs_voidptr_proto,
+static const JSClassDef mulle_js_voidptr_class =
+   JS_CLASS_DEF( "void *", 0, mulle_js_userdata_constructor,
+                 MULLE_JS_VOIDPTR_USERDATA_CLASS, NULL, mulle_js_voidptr_proto,
                  NULL, NULL);
 
 
@@ -75,6 +75,6 @@ static const JSClassDef mjs_voidptr_class =
 
 int   main( int argc, char **argv)
 {
-   return( build_atoms( "mullejs_stdlib", js_global_object, js_c_function_decl,
+   return( build_atoms( "mulle_js_stdlib", js_global_object, js_c_function_decl,
                         argc, argv));
 }

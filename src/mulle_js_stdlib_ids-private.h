@@ -1,5 +1,5 @@
 //
-//  mullejs_stdlib_ids.h
+//  mulle_js_stdlib_ids.h
 //  MulleJS
 //
 //  The user class ids the Objective-C bridge wraps host values in, and how
@@ -8,7 +8,7 @@
 //  This is deliberately a header of the embedding *program*, not of the
 //  library: mquickjs takes the standard library as a parameter to
 //  JS_NewContext(), so the program owns both the generated library and these
-//  ids. They must agree with mullejs_stdlib.c, which is what the standard
+//  ids. They must agree with mulle_js_stdlib.c, which is what the standard
 //  library is generated from.
 //
 //  Why the program has to declare them at all: mquickjs user classes start at
@@ -17,8 +17,8 @@
 //  so userdata is not usable against it. MulleJS therefore generates its own
 //  standard library declaring exactly these two.
 //
-#ifndef mullejs_stdlib_ids_h__
-#define mullejs_stdlib_ids_h__
+#ifndef mulle_js_stdlib_ids_h__
+#define mulle_js_stdlib_ids_h__
 
 #include <mquickjs.h>
 
@@ -34,7 +34,7 @@
 #define MULLE_JS_VOIDPTR_USERDATA_CLASS  (JS_CLASS_USER + 1)
 
 //
-// The number of user classes declared by mullejs_stdlib.c.
+// The number of user classes declared by mulle_js_stdlib.c.
 //
 // JS_CLASS_COUNT is the engine's own knob, not a name of ours: the generated
 // standard library header is written as
@@ -58,9 +58,9 @@
 // by symbol -- so the generator does not define it, and it must not: the
 // generator is a host program that links no engine, while throwing an error
 // needs the engine. The embedding program defines it instead, which is where
-// the generated library is compiled; see mullejs_stdlib_probe.c.
+// the generated library is compiled; see mulle_js_stdlib_probe.c.
 //
-JSValue   mjs_userdata_constructor( JSContext *ctx, JSValue *this_val,
+JSValue   mulle_js_userdata_constructor( JSContext *ctx, JSValue *this_val,
                                     int argc, JSValue *argv);
 
-#endif /* mullejs_stdlib_ids_h__ */
+#endif /* mulle_js_stdlib_ids_h__ */
