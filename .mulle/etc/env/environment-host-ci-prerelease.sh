@@ -1,22 +1,4 @@
 #
-# mujs nodetype: ${MUJS_NODETYPE:-git}
-#
-export MUJS_NODETYPE="git"
-
-
-#
-# mujs url: ${MUJS_URL:-https://github.com/mulle-nat/mujs.git}
-#
-export MUJS_URL="https://github.com/mulle-nat/mujs.git"
-
-
-#
-# mujs branch: ${MUJS_BRANCH}
-#
-export MUJS_BRANCH="prerelease"
-
-
-#
 # MulleFoundationBase nodetype: ${MULLE_FOUNDATION_BASE_NODETYPE:-git}
 #
 export MULLE_FOUNDATION_BASE_NODETYPE="git"
