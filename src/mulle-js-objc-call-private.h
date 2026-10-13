@@ -949,31 +949,31 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
    case _C_UCHR :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_unsignedchar( ap[0], mulle_jsV_numbertounsignedinteger( d));
+      mulle_metaabi_push_unsignedchar( ap[0], mulle_js_marshal_unsignedint_from_number( d));
       return( 0);
 
    case _C_USHT :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_unsignedshort( ap[0], mulle_jsV_numbertounsignedinteger( d));
+      mulle_metaabi_push_unsignedshort( ap[0], mulle_js_marshal_unsignedint_from_number( d));
       return( 0);
 
    case _C_UINT :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_unsignedint( ap[0], mulle_jsV_numbertounsignedinteger( d));
+      mulle_metaabi_push_unsignedint( ap[0], mulle_js_marshal_unsignedint_from_number( d));
       return( 0);
 
    case _C_LNG :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_long( ap[0], mulle_jsV_numbertolong( d));
+      mulle_metaabi_push_long( ap[0], mulle_js_marshal_long_from_number( d));
       return( 0);
 
    case _C_ULNG :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_unsignedlong( ap[0], mulle_jsV_numbertounsignedlong( d));
+      mulle_metaabi_push_unsignedlong( ap[0], mulle_js_marshal_unsignedlong_from_number( d));
       return( 0);
 
    case _C_FLT :
@@ -999,13 +999,13 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
    case _C_LNG_LNG :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_longlong( ap[0], mulle_jsV_numbertolonglong( d));
+      mulle_metaabi_push_longlong( ap[0], mulle_js_marshal_longlong_from_number( d));
       return( 0);
 
    case _C_ULNG_LNG :
       if( JS_ToNumber( ctx, &d, v))
          return( -1);
-      mulle_metaabi_push_unsignedlonglong( ap[0], mulle_jsV_numbertounsignedlonglong( d));
+      mulle_metaabi_push_unsignedlonglong( ap[0], mulle_js_marshal_unsignedlonglong_from_number( d));
       return( 0);
 
    case _C_STRUCT_E :

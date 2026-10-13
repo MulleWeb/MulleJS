@@ -155,7 +155,7 @@ static inline void   *mulle_js_marshal_voidptr_from_userdata( JSContext *ctx,
 // argument marshalling is specified in terms of them (they clamp instead of
 // wrapping, which is what the Objective-C side expects).
 //
-static inline unsigned int   mulle_jsV_numbertounsignedinteger( double n)
+static inline unsigned int   mulle_js_marshal_unsignedint_from_number( double n)
 {
    if( n <= 0) return( 0);
    if( isnan( n)) return( 0);
@@ -164,7 +164,7 @@ static inline unsigned int   mulle_jsV_numbertounsignedinteger( double n)
 }
 
 
-static inline long   mulle_jsV_numbertolong( double n)
+static inline long   mulle_js_marshal_long_from_number( double n)
 {
    if( n == 0) return( 0);
    if( isnan( n)) return( 0);
@@ -175,7 +175,7 @@ static inline long   mulle_jsV_numbertolong( double n)
 }
 
 
-static inline unsigned long   mulle_jsV_numbertounsignedlong( double n)
+static inline unsigned long   mulle_js_marshal_unsignedlong_from_number( double n)
 {
    if( n <= 0) return( 0);
    if( isnan( n)) return( 0);
@@ -184,7 +184,7 @@ static inline unsigned long   mulle_jsV_numbertounsignedlong( double n)
 }
 
 
-static inline long long   mulle_jsV_numbertolonglong( double n)
+static inline long long   mulle_js_marshal_longlong_from_number( double n)
 {
    if( n == 0) return( 0);
    if( isnan( n)) return( 0);
@@ -195,7 +195,7 @@ static inline long long   mulle_jsV_numbertolonglong( double n)
 }
 
 
-static inline unsigned long long   mulle_jsV_numbertounsignedlonglong( double n)
+static inline unsigned long long   mulle_js_marshal_unsignedlonglong_from_number( double n)
 {
    if( n <= 0) return( 0);
    if( isnan( n)) return( 0);

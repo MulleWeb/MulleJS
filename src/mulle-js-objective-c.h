@@ -60,6 +60,14 @@
 // objc_add_method() is the one that goes the other way: it gives a class an
 // Objective-C method that is implemented by a JavaScript function.
 //
+// The names are JavaScript's, and they are the one place the project prefix is
+// not used: `objc_` came from the mujs bridge, which took it from Apple's
+// runtime API -- an API mulle-objc does not have, class lookup here being
+// MulleObjCLookupClassByNameUTF8String(). They stay as they are for now so
+// scripts do not churn, but the functions behind them do follow the tree:
+// mulle_js_objc_get_class(), _call(), _register_selector(), _eval() and
+// _add_method().
+//
 void   mulle_js_init_objc( JSContext *ctx);
 
 //

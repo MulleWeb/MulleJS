@@ -77,6 +77,14 @@
 // Everything else the table names (js_array_concat, js_string_slice, ...) comes
 // from libmulle-quickjs.a.
 //
+// The names below are the generator's, not the project's: js_print, js_gc,
+// js_load, js_setTimeout, js_clearTimeout and the Date/performance refusals are
+// referenced from the table by those exact symbols, so they keep the engine's
+// spelling -- renaming one here would break a regenerated table instead of
+// failing to build. What MulleJS defines for itself, mulle_js_write and
+// mulle_js_unsupported, carries the project prefix like the rest of the tree:
+// neither is in the table, `write` being registered by name instead.
+//
 static void   mulle_js_print_values( JSContext *ctx, int argc, JSValue *argv,
                                      int newline)
 {
@@ -124,7 +132,7 @@ static JSValue   js_print( JSContext *ctx, JSValue *this_val, int argc,
 
 
 // write( ...) -- the same, without the line
-static JSValue   js_write( JSContext *ctx, JSValue *this_val, int argc,
+static JSValue   mulle_js_write( JSContext *ctx, JSValue *this_val, int argc,
                            JSValue *argv)
 {
    (void) this_val;
@@ -157,7 +165,7 @@ static JSValue   js_gc( JSContext *ctx, JSValue *this_val, int argc,
 // They are still named, because the generated table references them whenever
 // the example classes are not selected (see mqjs_stdlib.c).
 //
-static JSValue   js_unsupported( JSContext *ctx, const char *name)
+static JSValue   mulle_js_unsupported( JSContext *ctx, const char *name)
 {
    return( JS_ThrowTypeError( ctx, "%s() is not available in MulleJS", name));
 }
@@ -167,7 +175,7 @@ static JSValue   js_load( JSContext *ctx, JSValue *this_val, int argc,
                           JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "load"));
+   return( mulle_js_unsupported( ctx, "load"));
 }
 
 
@@ -175,7 +183,7 @@ static JSValue   js_setTimeout( JSContext *ctx, JSValue *this_val, int argc,
                                 JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "setTimeout"));
+   return( mulle_js_unsupported( ctx, "setTimeout"));
 }
 
 
@@ -183,7 +191,7 @@ static JSValue   js_clearTimeout( JSContext *ctx, JSValue *this_val, int argc,
                                   JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "clearTimeout"));
+   return( mulle_js_unsupported( ctx, "clearTimeout"));
 }
 
 
@@ -191,7 +199,7 @@ static JSValue   js_date_constructor( JSContext *ctx, JSValue *this_val,
                                       int argc, JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "Date"));
+   return( mulle_js_unsupported( ctx, "Date"));
 }
 
 
@@ -199,7 +207,7 @@ static JSValue   js_date_now( JSContext *ctx, JSValue *this_val, int argc,
                               JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "Date.now"));
+   return( mulle_js_unsupported( ctx, "Date.now"));
 }
 
 
@@ -207,7 +215,7 @@ static JSValue   js_performance_now( JSContext *ctx, JSValue *this_val,
                                      int argc, JSValue *argv)
 {
    (void) this_val; (void) argc; (void) argv;
-   return( js_unsupported( ctx, "performance.now"));
+   return( mulle_js_unsupported( ctx, "performance.now"));
 }
 
 
@@ -375,7 +383,7 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
    if( [cls includeBasicJavaScriptFunct])
    {
       // print is already in the standard library; write is not
-      [self registerGlobal:js_write
+      [self registerGlobal:mulle_js_write
                       name:"write"
                     length:0];
 
