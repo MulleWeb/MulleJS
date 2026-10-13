@@ -41,7 +41,16 @@
 
 @interface MulleJS : NSObject
 {
-	void                 *_state;
+   //
+   // The interpreter and the memory it was built in. mquickjs is given the
+   // heap as a buffer by whoever creates the context -- there is no
+   // js_newstate() that allocates one of its own -- so both have to be kept.
+   //
+   // The type comes from <mquickjs.h>, which import.h pulls in via the
+   // generated _MulleJS-import.h.
+   //
+   JSContext            *_state;
+   void                 *_memory;
    NSMutableDictionary  *_objectTable;
 }
 

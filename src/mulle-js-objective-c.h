@@ -36,25 +36,37 @@
 #ifndef mulle_js_objective_c__h__
 #define mulle_js_objective_c__h__
 
-#include <mujs.h>
-
-
-void   mulle_js_init_objc( js_State *J);
-
-// string on stack is only paramater
-void   mulle_js_objc_getClass( js_State *J);
+#include <mquickjs.h>
 
 //
-// receiver on stack as userdata type "id"
-// selector on stack as double
-// rest arguments follow
+// Install the Objective-C bridge into a context:
 //
-void   mulle_js_objc_call( js_State *J);
+//   - switch the message-send syntax on                (JS_EnableObjectiveC)
+//   - install the send hook                            (JS_SetObjCSendFunc)
+//   - register the host globals                        (JS_NewCFunction)
+//
+// The globals are objc_getClass(), objc_call(), objc_registerSelector(),
+// objc_addMethod() and objc(). They are registered at runtime rather than
+// declared in a standard library, so a context has to be built with MulleJS's
+// own library only for the two userdata classes the bridge wraps values in (see
+// mullejs_stdlib_ids-private.h) -- without those, wrapping an Objective-C
+// object is refused by the engine.
+//
+// objc_addMethod() is the one that goes the other way: it gives a class an
+// Objective-C method that is implemented by a JavaScript function.
+//
+void   mulle_js_init_objc( JSContext *ctx);
 
 //
-// pass in arguments like: receiver, "a:", 1, "b: 2"
+// The counterpart, to be called before the context is freed.
 //
-void   mulle_js_objc_eval( js_State *J);
+// A JavaScript method is kept alive for the runtime, but the references into
+// the interpreter are not, and the interpreter outlives nothing: the functions
+// the bridge registered for `ctx` are forgotten here. The methods themselves
+// stay on their classes -- the runtime has no way to take a method back -- so
+// calling one afterwards reports that its JavaScript function is gone rather
+// than following a dangling pointer.
+//
+void   mulle_js_uninit_objc( JSContext *ctx);
 
 #endif
-

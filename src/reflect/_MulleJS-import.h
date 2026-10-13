@@ -12,21 +12,6 @@
  */
 
 // To remove the following dependency (headers and library) completely:
-//   `mulle-sde dependency remove mujs`
-// (Use 41572de3-5598-48b0-8378-fd4f9c771e05 instead of mujs, if there are duplicate entries)
-//
-// You can tweak the following #include with these commands:
-//    remove #include     : `mulle-sde dependency mark mujs no-header`
-//    rename              : `mulle-sde dependency|library set mujs include whatever.h`
-//    reorder             : `mulle-sde dependency move mujs <up|down>`
-//    toggle objc         : `mulle-sde dependency mark mujs [no-]import`
-//    toggle public       : `mulle-sde dependency mark mujs [no-]public`
-//    toggle optional     : `mulle-sde dependency mark mujs [no-]require`
-//    remove for platform : `mulle-sde dependency mark mujs no-platform-<uname>`
-//        (use `mulle-sourcetree-to-c --unames` to list known values)
-#include <mujs.h>   // mujs
-
-// To remove the following dependency (headers and library) completely:
 //   `mulle-sde dependency remove MulleFoundationBase`
 // (Use AA66739C-3F98-4F3E-907F-1B20B6169BA8 instead of MulleFoundationBase, if there are duplicate entries)
 //
@@ -40,3 +25,18 @@
 //    remove for platform : `mulle-sde dependency mark MulleFoundationBase no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleFoundationBase/MulleFoundationBase.h>   // MulleFoundationBase
+
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove mulle-quickjs`
+// (Use 5AA436F0-0C45-42EE-AC37-7D0FF6865E0B instead of mulle-quickjs, if there are duplicate entries)
+//
+// You can tweak the following #include with these commands:
+//    remove #include     : `mulle-sde dependency mark mulle-quickjs no-header`
+//    rename              : `mulle-sde dependency|library set mulle-quickjs include whatever.h`
+//    reorder             : `mulle-sde dependency move mulle-quickjs <up|down>`
+//    toggle objc         : `mulle-sde dependency mark mulle-quickjs [no-]import`
+//    toggle public       : `mulle-sde dependency mark mulle-quickjs [no-]public`
+//    toggle optional     : `mulle-sde dependency mark mulle-quickjs [no-]require`
+//    remove for platform : `mulle-sde dependency mark mulle-quickjs no-platform-<uname>`
+//        (use `mulle-sourcetree-to-c --unames` to list known values)
+#include <mquickjs.h>   // mulle-quickjs

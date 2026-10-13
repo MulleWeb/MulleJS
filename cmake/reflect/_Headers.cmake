@@ -21,7 +21,6 @@ src
 #
 set( PRIVATE_GENERATED_HEADERS
 src/reflect/_MulleJS-import-private.h
-src/reflect/_MulleJS-include-private.h
 )
 
 #
@@ -33,12 +32,21 @@ src/import-private.h
 )
 
 #
+# contents selected with patternfile ??-header--private-headers
+#
+set( PRIVATE_HEADERS
+src/mulle-js-marshal-private.h
+src/mulle-js-objc-call-private.h
+src/mullejs_stdlib_ids-private.h
+src/mullejs_stdlib-private.h
+)
+
+#
 # contents selected with patternfile ??-header--public-generated-headers
 #
 set( PUBLIC_GENERATED_HEADERS
 src/reflect/_MulleJS-export.h
 src/reflect/_MulleJS-import.h
-src/reflect/_MulleJS-include.h
 src/reflect/_MulleJS-provide.h
 )
 

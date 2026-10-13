@@ -48,7 +48,7 @@ Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [mujs](https://github.com/mulle-nat/mujs)             | 
+| [mulle-quickjs](https://github.com/MulleWeb/mulle-quickjs)             | 🧠 The JavaScript engine: mquickjs with the host ABI this bridge needs
 | [MulleFoundationBase](https://github.com/MulleFoundation/MulleFoundationBase)             | 🧱 MulleFoundationBase amalgamates Foundations projects
 | [mulle-objc-tools](https://github.com/mulle-objc/mulle-objc-tools)             | 📒 Lists mulle-objc runtime information contained in executables.
 

@@ -40,141 +40,210 @@
 
 #import "import-private.h"
 
-#include "mujs.h"
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
 
-#if 0
-static void jsB_gc(js_State *J)
+//
+// How much heap the interpreter gets.
+//
+// mquickjs takes its heap as a buffer from the caller -- there is no
+// js_newstate() that sizes one itself -- so this has to be chosen here. It
+// holds the parsed bytecode as well as the objects, which is why it is not
+// merely "a few pages": a script that builds a big array at run time allocates
+// in here.
+//
+#define MULLE_JS_HEAP_SIZE   (1024 * 1024)
+
+
+//
+// The message-send syntax needs js_objc_send() twice over: the generated
+// standard library refers to it, so it has to be defined before the table that
+// takes its address. It is a `static` function in this header, which is why it
+// is included here rather than linked.
+//
+#include "mulle-objc-send.h"
+
+
+//
+// The host side of the generated standard library.
+//
+// The table in mullejs_stdlib-private.h names these by symbol, because a
+// standard library is generated from a *program* -- the engine keeps no copy of
+// its own -- and the generator could not define what needs the engine. So the
+// embedding program defines them, and this is that definition for the library.
+//
+// Everything else the table names (js_array_concat, js_string_slice, ...) comes
+// from libmulle-quickjs.a.
+//
+static void   mulle_js_print_values( JSContext *ctx, int argc, JSValue *argv,
+                                     int newline)
 {
-	int report = js_toboolean(J, 1);
-	js_gc(J, report);
-	js_pushundefined(J);
+   JSCStringBuf   buf;
+   JSValue        s;
+   const char     *c;
+   size_t         len;
+   int            i;
+
+   for( i = 0; i < argc; i++)
+   {
+      if( i)
+         putchar( ' ');
+
+      //
+      // JS_ToString(), not a C string dump: print() is the JavaScript one, so
+      // an argument has to read the way it does in a string concatenation. It
+      // also allocates, so `c` is not held across another call and argv stays
+      // the engine's own storage -- argv[i] is re-read rather than copied.
+      //
+      s = JS_ToString( ctx, argv[ i]);
+      if( JS_IsException( s))
+         return;
+
+      c = JS_ToCStringLen( ctx, &len, s, &buf);
+      if( ! c)
+         return;
+      fwrite( c, 1, len, stdout);
+   }
+
+   if( newline)
+      putchar( '\n');
 }
 
-static void jsB_load(js_State *J)
+
+// print( ...) -- one line, arguments separated by a space
+static JSValue   js_print( JSContext *ctx, JSValue *this_val, int argc,
+                           JSValue *argv)
 {
-	int i, n = js_gettop(J);
-	for (i = 1; i < n; ++i) {
-		js_loadfile(J, js_tostring(J, i));
-		js_pushundefined(J);
-		js_call(J, 0);
-		js_pop(J, 1);
-	}
-	js_pushundefined(J);
+   (void) this_val;
+
+   mulle_js_print_values( ctx, argc, argv, 1);
+   return( JS_UNDEFINED);
 }
 
-static void jsB_compile(js_State *J)
-{
-	const char *source = js_tostring(J, 1);
-	const char *filename = js_isdefined(J, 2) ? js_tostring(J, 2) : "[string]";
-	js_loadstring(J, filename, source);
-}
-#endif
 
-static void jsB_print(js_State *J)
+// write( ...) -- the same, without the line
+static JSValue   js_write( JSContext *ctx, JSValue *this_val, int argc,
+                           JSValue *argv)
 {
-	int i, top = js_gettop(J);
-	for (i = 1; i < top; ++i) {
-		const char *s = js_tostring(J, i);
-		if (i > 1) putchar(' ');
-		fputs(s, stdout);
-	}
-	putchar('\n');
-	js_pushundefined(J);
+   (void) this_val;
+
+   mulle_js_print_values( ctx, argc, argv, 0);
+   return( JS_UNDEFINED);
 }
 
-static void jsB_write(js_State *J)
+
+// gc() -- ask the compacting collector to run now
+static JSValue   js_gc( JSContext *ctx, JSValue *this_val, int argc,
+                        JSValue *argv)
 {
-	int i, top = js_gettop(J);
-	for (i = 1; i < top; ++i) {
-		const char *s = js_tostring(J, i);
-		if (i > 1) putchar(' ');
-		fputs(s, stdout);
-	}
-	js_pushundefined(J);
+   (void) this_val;
+   (void) argc;
+   (void) argv;
+
+   JS_GC( ctx);
+   return( JS_UNDEFINED);
 }
 
-#if 0
-static void jsB_read(js_State *J)
+
+//
+// The rest of mqjs's globals have no meaning in an embedded interpreter, and
+// pretending otherwise would be worse than refusing: `load` would have to bring
+// a file into a heap the embedder sized, and the timers would have to own a
+// run loop this library does not have. An interpreted method call is
+// create -> run -> destroy, so there is nothing for a timer to fire into.
+//
+// They are still named, because the generated table references them whenever
+// the example classes are not selected (see mqjs_stdlib.c).
+//
+static JSValue   js_unsupported( JSContext *ctx, const char *name)
 {
-	const char *filename = js_tostring(J, 1);
-	FILE *f;
-	char *s;
-	int n, t;
-
-	f = fopen(filename, "rb");
-	if (!f) {
-		js_error(J, "cannot open file '%s': %s", filename, strerror(errno));
-	}
-
-	if (fseek(f, 0, SEEK_END) < 0) {
-		fclose(f);
-		js_error(J, "cannot seek in file '%s': %s", filename, strerror(errno));
-	}
-
-	n = ftell(f);
-	if (n < 0) {
-		fclose(f);
-		js_error(J, "cannot tell in file '%s': %s", filename, strerror(errno));
-	}
-
-	if (fseek(f, 0, SEEK_SET) < 0) {
-		fclose(f);
-		js_error(J, "cannot seek in file '%s': %s", filename, strerror(errno));
-	}
-
-	s = malloc(n + 1);
-	if (!s) {
-		fclose(f);
-		js_error(J, "out of memory");
-	}
-
-	t = fread(s, 1, n, f);
-	if (t != n) {
-		free(s);
-		fclose(f);
-		js_error(J, "cannot read data from file '%s': %s", filename, strerror(errno));
-	}
-	s[n] = 0;
-
-	js_pushstring(J, s);
-	free(s);
-	fclose(f);
+   return( JS_ThrowTypeError( ctx, "%s() is not available in MulleJS", name));
 }
 
-static void jsB_quit(js_State *J)
-{
-	exit(js_tonumber(J, 1));
-}
-#endif
 
-static void jsB_repr(js_State *J)
+static JSValue   js_load( JSContext *ctx, JSValue *this_val, int argc,
+                          JSValue *argv)
 {
-	js_repr(J, 1);
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "load"));
 }
 
-#if 0
-static const char *require_js =
-	"function require(name) {\n"
-	"var cache = require.cache;\n"
-	"if (name in cache) return cache[name];\n"
-	"var exports = {};\n"
-	"cache[name] = exports;\n"
-	"Function('exports', read(name+'.js'))(exports);\n"
-	"return exports;\n"
-	"}\n"
-	"require.cache = Object.create(null);\n"
-;
-#endif
+
+static JSValue   js_setTimeout( JSContext *ctx, JSValue *this_val, int argc,
+                                JSValue *argv)
+{
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "setTimeout"));
+}
+
+
+static JSValue   js_clearTimeout( JSContext *ctx, JSValue *this_val, int argc,
+                                  JSValue *argv)
+{
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "clearTimeout"));
+}
+
+
+static JSValue   js_date_constructor( JSContext *ctx, JSValue *this_val,
+                                      int argc, JSValue *argv)
+{
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "Date"));
+}
+
+
+static JSValue   js_date_now( JSContext *ctx, JSValue *this_val, int argc,
+                              JSValue *argv)
+{
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "Date.now"));
+}
+
+
+static JSValue   js_performance_now( JSContext *ctx, JSValue *this_val,
+                                     int argc, JSValue *argv)
+{
+   (void) this_val; (void) argc; (void) argv;
+   return( js_unsupported( ctx, "performance.now"));
+}
+
+
+//
+// The constructor the standard library installs on the `id` and `void *`
+// classes. A wrapper is only ever created from C -- the engine has no idea what
+// the host pointer means -- so building one from JavaScript is a mistake rather
+// than something to support.
+//
+// Non-static because mullejs_stdlib_ids-private.h declares it for the library;
+// see that file for why the generator could not define it itself.
+//
+JSValue   mjs_userdata_constructor( JSContext *ctx, JSValue *this_val,
+                                    int argc, JSValue *argv)
+{
+   (void) this_val;
+   (void) argc;
+   (void) argv;
+
+   return( JS_ThrowTypeError( ctx,
+                              "id() and void *() are not constructible"));
+}
+
+
+//
+// Included last: the table below takes the address of every function above, and
+// of js_objc_send() from the header.
+//
+#include "mullejs_stdlib-private.h"
+
 
 static const char *stacktrace_js =
-	"Error.prototype.toString = function() {\n"
-	"if (this.stackTrace) return this.name + ': ' + this.message + this.stackTrace;\n"
-	"return this.name + ': ' + this.message;\n"
-	"};\n"
-;
+   "Error.prototype.toString = function() {\n"
+   "if (this.stackTrace) return this.name + ': ' + this.message + this.stackTrace;\n"
+   "return this.name + ': ' + this.message;\n"
+   "};\n";
 
 
 #pragma mark - example begin
@@ -245,105 +314,179 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 }
 
 
+//
+// Report an uncaught script error. The old code let mujs's js_dostring() do
+// this; the engine here hands the exception back instead, and swallowing it
+// would leave a failing script looking like a script that did nothing.
+//
+- (void) reportException:(JSValue) exception
+{
+   JSCStringBuf   buf;
+   JSValue        obj;
+   const char     *s;
+
+   obj = JS_GetException( _state);
+   s   = JS_ToCString( _state, obj, &buf);
+   if( s)
+      mulle_printf( "MulleJS: %s\n", s);
+
+   (void) exception;
+}
+
+
+//
+// Register a global that the standard library does not carry. `print` is in the
+// library (it is js_print), `write` is not.
+//
+- (void) registerGlobal:(JSCFunction *) func
+                   name:(char *) name
+                 length:(int) length
+{
+   JSValue   fn;
+
+   fn = JS_NewCFunction( _state, func, name, length);
+   if( ! JS_IsException( fn))
+      JS_SetPropertyStr( _state, JS_GetGlobalObject( _state), name, fn);
+}
+
+
 - (instancetype) init
 {
-   struct js_State   *J;
-   Class             cls;
+   Class   cls;
 
    _objectTable = [NSMutableDictionary new];
 
-   cls    = [self class];
-	_state = js_newstate( NULL, NULL, [cls isStrict] ? JS_STRICT : 0);
-   J      = _state;
+   cls     = [self class];
+   _memory = malloc( MULLE_JS_HEAP_SIZE);
+   if( ! _memory)
+      return( nil);
 
-   js_getglobal(J, "Object");
-   js_getproperty(J, -1, "prototype");
-   js_newuserdata( J, MULLEJS_TAG, self, 0);
-   js_setregistry(J, "MulleJS");
+   _state = JS_NewContext( _memory, MULLE_JS_HEAP_SIZE, &mullejs_stdlib);
+   if( ! _state)
+   {
+      free( _memory);
+      _memory = NULL;
+      return( nil);
+   }
 
-  // js_setregistry( J, "MulleJS");
+   // the interpreter can find the MulleJS object back, e.g. from a hook
+   JS_SetContextOpaque( _state, self);
+
    if( [cls includeBasicJavaScriptFunct])
    {
-#if 0
-   js_newcfunction(J, jsB_gc, "gc", 0);
-   js_setglobal(J, "gc");
+      // print is already in the standard library; write is not
+      [self registerGlobal:js_write
+                      name:"write"
+                    length:0];
 
-   js_newcfunction(J, jsB_load, "load", 1);
-   js_setglobal(J, "load");
-
-   js_newcfunction(J, jsB_compile, "compile", 2);
-   js_setglobal(J, "compile");
-#endif
-      js_newcfunction(J, jsB_print, "print", 0);
-      js_setglobal(J, "print");
-
-      js_newcfunction(J, jsB_write, "write", 0);
-      js_setglobal(J, "write");
-
-#if 0
-      js_newcfunction(J, jsB_read, "read", 0);
-      js_setglobal(J, "read");
-#endif
-      js_newcfunction(J, jsB_repr, "repr", 0);
-      js_setglobal(J, "repr");
-#if 0
-      js_newcfunction(J, jsB_quit, "quit", 1);
-      js_setglobal(J, "quit");
-#endif
-
-      // js_dostring(J, require_js);
-      js_dostring(J, stacktrace_js);
+      JS_Eval( _state, stacktrace_js, strlen( stacktrace_js), "MulleJS", 0);
    }
 
    callIncludeJavaScriptMethods( self);
 
-	return( self);
+   return( self);
 }
 
 
 - (BOOL) runScriptUTF8String:(char *) s
 {
-   struct js_State   *J = _state;
+   JSGCRef   args_ref;
+   JSValue   val;
 
-	js_newarray(J);
-//	i = 0;
-//	while (xoptind < argc) {
-//		js_pushstring(J, argv[xoptind++]);
-//		js_setindex(J, -2, i++);
-//	}
-	js_setglobal(J, "scriptArgs");
+   if( ! s)
+      return( NO);
 
-	if( js_dostring(J, s))
-		return( NO);
-	return( YES);
+   //
+   // scriptArgs exists for the same reason it does in mqjs: a script may look
+   // at it. MulleJS does not feed it anything.
+   //
+   // Rooted while it is set: installing the property allocates, and the
+   // collector is compacting, so a plain local would go stale at that point.
+   //
+   JS_AddGCRef( _state, &args_ref);
+   args_ref.val = JS_NewArray( _state, 0);
+   if( ! JS_IsException( args_ref.val))
+      JS_SetPropertyStr( _state, JS_GetGlobalObject( _state), "scriptArgs",
+                         args_ref.val);
+   JS_DeleteGCRef( _state, &args_ref);
+
+   val = JS_Eval( _state, s, strlen( s), "<string>", 0);
+   if( JS_IsException( val))
+   {
+      [self reportException:val];
+      return( NO);
+   }
+   return( YES);
 }
 
 
 - (BOOL) runScriptFileUTF8String:(char *) filename
 {
-   struct js_State   *J = _state;
+   FILE      *f;
+   char      *s;
+   JSValue   val;
+   long      n;
+   BOOL      success;
+   char      *buf;
 
-	js_newarray(J);
-//	i = 0;
-//	while (xoptind < argc) {
-//		js_pushstring(J, argv[xoptind++]);
-//		js_setindex(J, -2, i++);
-//	}
-	js_setglobal(J, "scriptArgs");
+   if( ! filename)
+      return( NO);
 
-	if( js_dofile(J, filename))
-		return( NO);
-	return( YES);
+   f = fopen( filename, "rb");
+   if( ! f)
+   {
+      mulle_printf( "MulleJS: can not open %s\n", filename);
+      return( NO);
+   }
+
+   if( fseek( f, 0, SEEK_END) < 0 || (n = ftell( f)) < 0 ||
+       fseek( f, 0, SEEK_SET) < 0)
+   {
+      fclose( f);
+      mulle_printf( "MulleJS: can not read %s\n", filename);
+      return( NO);
+   }
+
+   buf = malloc( (size_t) n + 1);
+   if( ! buf)
+   {
+      fclose( f);
+      return( NO);
+   }
+
+   if( fread( buf, 1, (size_t) n, f) != (size_t) n)
+   {
+      free( buf);
+      fclose( f);
+      mulle_printf( "MulleJS: can not read %s\n", filename);
+      return( NO);
+   }
+   fclose( f);
+   buf[ n] = 0;
+
+   // the engine copies what it needs while parsing, so the buffer can go
+   s       = buf;
+   val     = JS_Eval( _state, s, (size_t) n, filename, 0);
+   success = ! JS_IsException( val);
+   if( ! success)
+      [self reportException:val];
+
+   free( buf);
+   return( success);
 }
 
 
 - (void) finalize
 {
-   struct js_State   *J = _state;
+   // JavaScript methods a class was given point into this interpreter, so they
+   // are dropped while it still exists. The methods stay on their classes.
+   mulle_js_uninit_objc( _state);
 
-	js_gc(J, 0);
-	js_freestate(J);
-   _state = 0;
+   JS_FreeContext( _state);
+   _state = NULL;
+
+   free( _memory);
+   _memory = NULL;
 
    [_objectTable release];
    _objectTable = nil;

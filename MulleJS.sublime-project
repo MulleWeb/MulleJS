@@ -51,7 +51,7 @@
 				"stash",
 				"var"
 			],
-			"path": "../mujs"
+			"path": "../mulle-quickjs"
 		}
 	]
 }

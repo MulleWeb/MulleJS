@@ -27,104 +27,6 @@ else()
 endif()
 
 #
-# Generated from sourcetree: 41572de3-5598-48b0-8378-fd4f9c771e05;mujs;no-all-load,no-import;
-# Disable with : `mulle-sourcetree mark mujs no-link`
-# Disable for this platform: `mulle-sourcetree mark mujs no-cmake-platform-${MULLE_UNAME}`
-# Disable for a sdk: `mulle-sourcetree mark mujs no-cmake-sdk-<name>`
-#
-if( COLLECT_DEPENDENCY_LIBRARIES_AS_NAMES)
-   list( APPEND DEPENDENCY_LIBRARIES "mujs")
-else()
-   if( NOT MUJS_LIBRARY)
-      foreach( _TMP_MUJS_LIBRARY_TARGET mujs)
-         if( TARGET ${_TMP_MUJS_LIBRARY_TARGET})
-            set( MUJS_LIBRARY ${_TMP_MUJS_LIBRARY_TARGET})
-            break()
-         endif()
-      endforeach()
-      if( NOT MUJS_LIBRARY)
-         find_library( MUJS_LIBRARY NAMES
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            mujs
-            NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
-         )
-         if( NOT MUJS_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
-            find_library( MUJS_LIBRARY NAMES
-               ${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-               ${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${MULLE_PREFERRED_LIBRARY_SUFFIX}
-               ${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-               ${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${MULLE_FALLBACK_LIBRARY_SUFFIX}
-               mujs
-            )
-         endif()
-      endif()
-      message( STATUS "MUJS_LIBRARY is ${MUJS_LIBRARY}")
-   endif()
-   if( MUJS_LIBRARY)
-         #
-         # Add MUJS_LIBRARY to DEPENDENCY_LIBRARIES list.
-         # Disable with: `mulle-sourcetree mark mujs no-cmake-add`
-         #
-         if( NOT ${MUJS_LIBRARY} IN_LIST DEPENDENCY_LIBRARIES)
-            list( APPEND DEPENDENCY_LIBRARIES ${MUJS_LIBRARY})
-         endif()
-         #
-         # Inherit information from dependency.
-         # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-         # Disable with: `mulle-sourcetree mark mujs no-cmake-inherit`
-         #
-         # temporarily expand CMAKE_MODULE_PATH
-         get_filename_component( _TMP_MUJS_ROOT "${MUJS_LIBRARY}" DIRECTORY)
-         get_filename_component( _TMP_MUJS_ROOT "${_TMP_MUJS_ROOT}" DIRECTORY)
-         #
-         #
-         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
-         # Disable with: `mulle-sourcetree mark mujs no-cmake-dependency`
-         #
-         foreach( _TMP_MUJS_NAME "mujs")
-            set( _TMP_MUJS_DIR "${_TMP_MUJS_ROOT}/include/${_TMP_MUJS_NAME}/cmake")
-            # use explicit path to avoid "surprises"
-            if( IS_DIRECTORY "${_TMP_MUJS_DIR}")
-               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MUJS_DIR}")
-               # we only want top level INHERIT_OBJC_DEPS, so disable them
-               if( NOT NO_INHERIT_OBJC_DEPS)
-                  set( NO_INHERIT_OBJC_DEPS OFF)
-               endif()
-               list( APPEND _TMP_INHERIT_OBJC_DEPS ${NO_INHERIT_OBJC_DEPS})
-               set( NO_INHERIT_OBJC_DEPS ON)
-               #
-               include( "${_TMP_MUJS_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
-               #
-               list( GET _TMP_INHERIT_OBJC_DEPS -1 NO_INHERIT_OBJC_DEPS)
-               list( REMOVE_AT _TMP_INHERIT_OBJC_DEPS -1)
-               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MUJS_DIR}")
-               #
-               unset( MUJS_DEFINITIONS)
-               unset( MUJS_RENDEZVOUS_GLOBALS)
-               include( "${_TMP_MUJS_DIR}/Definitions.cmake" OPTIONAL)
-               list( APPEND INHERITED_DEFINITIONS ${MUJS_DEFINITIONS})
-               include( "${_TMP_MUJS_DIR}/Definitions.cmake" OPTIONAL)
-               list( APPEND RENDEZVOUS_GLOBALS ${MUJS_RENDEZVOUS_GLOBALS})
-               break()
-            else()
-               message( STATUS "${_TMP_MUJS_DIR} not found")
-            endif()
-         endforeach()
-   else()
-      # Disable with: `mulle-sourcetree mark mujs no-require-link`
-      message( SEND_ERROR "MUJS_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_PREFERRED_LIBRARY_PREFIX}mujs${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}mujs${MULLE_FALLBACK_LIBRARY_SUFFIX}
-mujs")
-   endif()
-endif()
-
-
-#
 # Generated from sourcetree: AA66739C-3F98-4F3E-907F-1B20B6169BA8;MulleFoundationBase;no-singlephase;
 # Disable with : `mulle-sourcetree mark MulleFoundationBase no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleFoundationBase no-cmake-platform-${MULLE_UNAME}`
@@ -231,5 +133,103 @@ ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleFoundationBase${MULLE_PREFERRED_LIBRARY_SU
 ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleFoundationBase${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleFoundationBase${MULLE_FALLBACK_LIBRARY_SUFFIX}
 MulleFoundationBase")
+   endif()
+endif()
+
+
+#
+# Generated from sourcetree: 5AA436F0-0C45-42EE-AC37-7D0FF6865E0B;mulle-quickjs;no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;
+# Disable with : `mulle-sourcetree mark mulle-quickjs no-link`
+# Disable for this platform: `mulle-sourcetree mark mulle-quickjs no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark mulle-quickjs no-cmake-sdk-<name>`
+#
+if( COLLECT_DEPENDENCY_LIBRARIES_AS_NAMES)
+   list( APPEND DEPENDENCY_LIBRARIES "mulle-quickjs")
+else()
+   if( NOT MULLE__QUICKJS_LIBRARY)
+      foreach( _TMP_MULLE__QUICKJS_LIBRARY_TARGET mulle-quickjs)
+         if( TARGET ${_TMP_MULLE__QUICKJS_LIBRARY_TARGET})
+            set( MULLE__QUICKJS_LIBRARY ${_TMP_MULLE__QUICKJS_LIBRARY_TARGET})
+            break()
+         endif()
+      endforeach()
+      if( NOT MULLE__QUICKJS_LIBRARY)
+         find_library( MULLE__QUICKJS_LIBRARY NAMES
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            mulle-quickjs
+            NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
+         )
+         if( NOT MULLE__QUICKJS_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
+            find_library( MULLE__QUICKJS_LIBRARY NAMES
+               ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+               ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${MULLE_PREFERRED_LIBRARY_SUFFIX}
+               ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+               ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${MULLE_FALLBACK_LIBRARY_SUFFIX}
+               mulle-quickjs
+            )
+         endif()
+      endif()
+      message( STATUS "MULLE__QUICKJS_LIBRARY is ${MULLE__QUICKJS_LIBRARY}")
+   endif()
+   if( MULLE__QUICKJS_LIBRARY)
+         #
+         # Add MULLE__QUICKJS_LIBRARY to DEPENDENCY_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark mulle-quickjs no-cmake-add`
+         #
+         if( NOT ${MULLE__QUICKJS_LIBRARY} IN_LIST DEPENDENCY_LIBRARIES)
+            list( APPEND DEPENDENCY_LIBRARIES ${MULLE__QUICKJS_LIBRARY})
+         endif()
+         #
+         # Inherit information from dependency.
+         # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
+         # Disable with: `mulle-sourcetree mark mulle-quickjs no-cmake-inherit`
+         #
+         # temporarily expand CMAKE_MODULE_PATH
+         get_filename_component( _TMP_MULLE__QUICKJS_ROOT "${MULLE__QUICKJS_LIBRARY}" DIRECTORY)
+         get_filename_component( _TMP_MULLE__QUICKJS_ROOT "${_TMP_MULLE__QUICKJS_ROOT}" DIRECTORY)
+         #
+         #
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
+         # Disable with: `mulle-sourcetree mark mulle-quickjs no-cmake-dependency`
+         #
+         foreach( _TMP_MULLE__QUICKJS_NAME "mulle-quickjs")
+            set( _TMP_MULLE__QUICKJS_DIR "${_TMP_MULLE__QUICKJS_ROOT}/include/${_TMP_MULLE__QUICKJS_NAME}/cmake")
+            # use explicit path to avoid "surprises"
+            if( IS_DIRECTORY "${_TMP_MULLE__QUICKJS_DIR}")
+               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE__QUICKJS_DIR}")
+               # we only want top level INHERIT_OBJC_DEPS, so disable them
+               if( NOT NO_INHERIT_OBJC_DEPS)
+                  set( NO_INHERIT_OBJC_DEPS OFF)
+               endif()
+               list( APPEND _TMP_INHERIT_OBJC_DEPS ${NO_INHERIT_OBJC_DEPS})
+               set( NO_INHERIT_OBJC_DEPS ON)
+               #
+               include( "${_TMP_MULLE__QUICKJS_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
+               #
+               list( GET _TMP_INHERIT_OBJC_DEPS -1 NO_INHERIT_OBJC_DEPS)
+               list( REMOVE_AT _TMP_INHERIT_OBJC_DEPS -1)
+               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE__QUICKJS_DIR}")
+               #
+               unset( MULLE__QUICKJS_DEFINITIONS)
+               unset( MULLE__QUICKJS_RENDEZVOUS_GLOBALS)
+               include( "${_TMP_MULLE__QUICKJS_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${MULLE__QUICKJS_DEFINITIONS})
+               include( "${_TMP_MULLE__QUICKJS_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND RENDEZVOUS_GLOBALS ${MULLE__QUICKJS_RENDEZVOUS_GLOBALS})
+               break()
+            else()
+               message( STATUS "${_TMP_MULLE__QUICKJS_DIR} not found")
+            endif()
+         endforeach()
+   else()
+      # Disable with: `mulle-sourcetree mark mulle-quickjs no-require-link`
+      message( SEND_ERROR "MULLE__QUICKJS_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-quickjs${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-quickjs${MULLE_FALLBACK_LIBRARY_SUFFIX}
+mulle-quickjs")
    endif()
 endif()
