@@ -41,12 +41,12 @@ void  test_rect( void)
    js = [MulleJS object];
 
    [js runScriptUTF8String:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel2=objc_registerSelector('point'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel2=objc_register_selector('point'); \n"
     "debugger; \n"
     "var arr=objc_call( cls, sel2); \n"
     "debugger; \n"
-    "var sel=objc_registerSelector('printPoint:'); \n"
+    "var sel=objc_register_selector('printPoint:'); \n"
     "objc_call( cls, sel, arr); \n"
     "debugger; \n"
     "objc_call( cls, sel, arr); \n"

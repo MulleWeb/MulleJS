@@ -26,10 +26,10 @@ void  test_float( float value)
    if( isinf( value))
    {
       script = MulleObjC_asprintf( 
-       "var cls=objc_getClass('NSNumber'); \n"
-       "var sel=objc_registerSelector('numberWithFloat:'); \n"
+       "var cls=objc_get_class('NSNumber'); \n"
+       "var sel=objc_register_selector('numberWithFloat:'); \n"
        "var obj=objc_call( cls, sel, %sInfinity); \n"
-       "var sel2=objc_registerSelector('floatValue'); \n"
+       "var sel2=objc_register_selector('floatValue'); \n"
        "var value=objc_call( obj, sel2); \n"
        "print( 'value: ' + value.toString()); \n", is_negative_infinity( value)
                                                    ? "-"
@@ -38,10 +38,10 @@ void  test_float( float value)
    else
    {
       script = MulleObjC_asprintf( 
-       "var cls=objc_getClass('NSNumber'); \n"
-       "var sel=objc_registerSelector('numberWithFloat:'); \n"
+       "var cls=objc_get_class('NSNumber'); \n"
+       "var sel=objc_register_selector('numberWithFloat:'); \n"
        "var obj=objc_call( cls, sel, %g); \n"
-       "var sel2=objc_registerSelector('floatValue'); \n"
+       "var sel2=objc_register_selector('floatValue'); \n"
        "var value=objc_call( obj, sel2); \n"
        "print( 'value: ' + value.toString()); \n", value);
    }

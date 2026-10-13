@@ -14,7 +14,7 @@
 // does not fit into one (add:to: with two ints, half: with a double).
 //
 // Nothing here knows how any of that is done, and that is the point of the test:
-// objc_addMethod() is part of the library, so the test is a script, a category
+// objc_add_method() is part of the library, so the test is a script, a category
 // that declares the methods for the call sites, and the calls themselves.
 //
 #import <MulleJS/MulleJS.h>
@@ -61,22 +61,22 @@
 
 
 static char   script[] =
-   "objc_addMethod( 'Greeter', 'sayHello:', 'v@:@', function( greeting)\n"
+   "objc_add_method( 'Greeter', 'sayHello:', 'v@:@', function( greeting)\n"
    "{\n"
    "   print( greeting + ' from JavaScript, says ' + [this name] + '!');\n"
    "});\n"
    "\n"
-   "objc_addMethod( 'Greeter', 'shout:', '@@:@', function( s)\n"
+   "objc_add_method( 'Greeter', 'shout:', '@@:@', function( s)\n"
    "{\n"
    "   return( s.toUpperCase());\n"
    "});\n"
    "\n"
-   "objc_addMethod( 'Greeter', 'add:to:', 'i@:ii', function( a, b)\n"
+   "objc_add_method( 'Greeter', 'add:to:', 'i@:ii', function( a, b)\n"
    "{\n"
    "   return( a + b);\n"
    "});\n"
    "\n"
-   "objc_addMethod( 'Greeter', 'half:', 'd@:d', function( d)\n"
+   "objc_add_method( 'Greeter', 'half:', 'd@:d', function( d)\n"
    "{\n"
    "   return( d / 2);\n"
    "});\n";

@@ -36,7 +36,7 @@
  * that method cannot be made non enumerable: mquickjs keeps no attributes with
  * a property and its Object.defineProperty() reads only value/get/set, so the
  * name is reserved instead. The mujs version had JS_DONTENUM for this -- see
- * mulle_js_objc_attach_dictionary_toString().
+ * mulle_js_objc_attach_dictionary_to_string().
  */
 #ifndef mulle_js_objc_call_h__
 #define mulle_js_objc_call_h__
@@ -99,7 +99,7 @@ enum MulleJSObjectCode
  * The name of the method a converted dictionary carries.
  *
  * mquickjs cannot express "not enumerable" (see
- * mulle_js_objc_attach_dictionary_toString), so the name is reserved instead: an
+ * mulle_js_objc_attach_dictionary_to_string), so the name is reserved instead: an
  * object the bridge built from an NSDictionary is expected to have it, and both
  * the formatter and the conversion back into a dictionary skip it. That is what
  * JS_DONTENUM did for the mujs version, where no such rule was needed.
@@ -409,7 +409,7 @@ static int   mulle_js_objc_sort_keys( JSContext *ctx, JSGCRef *keys)
  * The keys come from the VM (mulle_js_objc_object_keys); the text is accumulated in
  * an NSMutableString, so no string buffer is maintained here.
  */
-static JSValue   mulle_js_objc_dictionary_toString( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_dictionary_to_string( JSContext *ctx, JSValue *this_val,
                                                int argc, JSValue *argv)
 {
    struct mulle_js_objc_temps   temps;
@@ -555,7 +555,7 @@ static JSValue   mulle_js_objc_dictionary_toString( JSContext *ctx, JSValue *thi
  *
  * Returns 0 on success, -1 with an exception pending otherwise.
  */
-static int   mulle_js_objc_attach_dictionary_toString( JSContext *ctx, JSValue obj)
+static int   mulle_js_objc_attach_dictionary_to_string( JSContext *ctx, JSValue obj)
 {
    JSGCRef   obj_ref;
    JSGCRef   fn_ref;
@@ -564,7 +564,7 @@ static int   mulle_js_objc_attach_dictionary_toString( JSContext *ctx, JSValue o
    JS_AddGCRef( ctx, &obj_ref);
    JS_AddGCRef( ctx, &fn_ref);
    obj_ref.val = obj;
-   fn_ref.val  = JS_NewCFunction( ctx, mulle_js_objc_dictionary_toString,
+   fn_ref.val  = JS_NewCFunction( ctx, mulle_js_objc_dictionary_to_string,
                                   MULLE_JS_DICTIONARY_TOSTRING, 0);
 
    rval = JS_EXCEPTION;
@@ -662,7 +662,7 @@ static JSValue   mulle_js_objc_value_from_object( JSContext *ctx, id obj)
        * `print('value: ' + dict.toString())` print the dictionary instead of
        * "[object Object]".
        */
-      if( mulle_js_objc_attach_dictionary_toString( ctx, array_ref.val))
+      if( mulle_js_objc_attach_dictionary_to_string( ctx, array_ref.val))
       {
          JS_PopGCRef( ctx, &array_ref);
          return( JS_EXCEPTION);
@@ -819,7 +819,7 @@ static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
 
          /*
           * The bridge's own marker. An object that came from an NSDictionary
-          * carries the toString() that mulle_js_objc_attach_dictionary_toString()
+          * carries the toString() that mulle_js_objc_attach_dictionary_to_string()
           * gave it, and it cannot be made non enumerable, so it has to be
           * recognised here rather than filtered out by the engine. Only a
           * function is skipped: a value of the caller's own that happens to
@@ -1517,7 +1517,7 @@ static JSValue   mulle_js_objc_dispatch( JSContext *ctx, id obj, SEL sel,
  *     receiver that was silently not a class.
  *
  * The value returned is a userdata holding the Class pointer, the same value
- * objc_getClass() yields, so `[Foo bar]` and `objc( objc_getClass( "Foo"),
+ * objc_get_class() yields, so `[Foo bar]` and `objc( objc_get_class( "Foo"),
  * "bar")` reach the same dispatch. `name` is only valid for the duration of
  * the call, so the error message is written here rather than by the caller --
  * callers free their copy of the name on the way out.
@@ -1538,13 +1538,13 @@ static JSValue   mulle_js_objc_class_lookup( JSContext *ctx, const char *name,
 
 
 /*
- * objc_getClass( "Foo") -- look up a class by name and wrap it.
+ * objc_get_class( "Foo") -- look up a class by name and wrap it.
  *
  * Registered at runtime rather than declared in the standard library, which is
  * what JS_NewCFunction() is for: the bridge keeps its host functions here, and
  * the library only has to declare the two wrapper classes.
  */
-static JSValue   mulle_js_objc_getClass( JSContext *ctx, JSValue *this_val,
+static JSValue   mulle_js_objc_get_class( JSContext *ctx, JSValue *this_val,
                                     int argc, JSValue *argv)
 {
    JSGCRef       name_ref;
@@ -1556,7 +1556,7 @@ static JSValue   mulle_js_objc_getClass( JSContext *ctx, JSValue *this_val,
    (void) this_val;
 
    if( argc < 1)
-      return( JS_ThrowTypeError( ctx, "objc_getClass() needs a class name"));
+      return( JS_ThrowTypeError( ctx, "objc_get_class() needs a class name"));
 
    temps.n = 0;
 
@@ -1621,7 +1621,7 @@ static JSValue   mulle_js_objc_send( JSContext *ctx, JSValue *this_val,
  * objc_call( receiver, selectorNumber, ...) -- the explicit interface.
  *
  * `receiver` is anything that converts to an Objective-C object, a class being
- * the usual one, and `selectorNumber` comes from objc_registerSelector().
+ * the usual one, and `selectorNumber` comes from objc_register_selector().
  * There is no selector name to report, which is the only reason this needs a
  * dispatch call of its own instead of a join like objc().
  */
@@ -1656,7 +1656,7 @@ static JSValue   mulle_js_objc_call( JSContext *ctx, JSValue *this_val,
 
 
 /*
- * objc_registerSelector( "a:b:") -- the selector's number, for objc_call().
+ * objc_register_selector( "a:b:") -- the selector's number, for objc_call().
  *
  * Created rather than merely looked up: this is the explicit interface, so a
  * program that names a selector here means to make it usable, and a compiled
@@ -1674,7 +1674,7 @@ static JSValue   mulle_js_objc_register_selector( JSContext *ctx, JSValue *this_
 
    if( argc < 1)
       return( JS_ThrowTypeError( ctx,
-                 "objc_registerSelector() needs a selector name"));
+                 "objc_register_selector() needs a selector name"));
 
    temps.n = 0;
    c       = mulle_js_objc_copy_cstring( ctx, argv[ 0], stack_buf, sizeof( stack_buf),
@@ -1700,7 +1700,7 @@ static JSValue   mulle_js_objc_register_selector( JSContext *ctx, JSValue *this_
  * A string receiver is ambiguous: it can be a class name, as in
  * objc( 'NSString', 'string') or a value, as in objc( s, 'length') where s is
  * an autoboxed NSString. Only a string that names an existing class is treated
- * as one; anything else stays a value. Use objc_getClass() when that ambiguity
+ * as one; anything else stays a value. Use objc_get_class() when that ambiguity
  * matters.
  */
 static JSValue   mulle_js_objc_eval( JSContext *ctx, JSValue *this_val,
@@ -2185,7 +2185,7 @@ static void   mulle_js_objc_uninit( JSContext *ctx)
 
 
 /*
- * objc_addMethod( class, selector, signature, function) -- the interface.
+ * objc_add_method( class, selector, signature, function) -- the interface.
  *
  * The signature is given, not derived: the method the JavaScript function
  * implements does not exist anywhere the runtime could have read it from, which
@@ -2225,12 +2225,12 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
 
    if( argc < 4)
       return( JS_ThrowTypeError( ctx,
-                 "objc_addMethod() needs a class, a selector, a signature "
+                 "objc_add_method() needs a class, a selector, a signature "
                  "and a function"));
 
    if( ! JS_IsFunction( ctx, argv[ 3]))
       return( JS_ThrowTypeError( ctx,
-                 "objc_addMethod(): argument #4 is not a function"));
+                 "objc_add_method(): argument #4 is not a function"));
 
    temps.n = 0;
 
@@ -2255,7 +2255,7 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
    infra = MulleObjCLookupClassByNameUTF8String( classname);
    if( ! infra)
    {
-      JS_ThrowTypeError( ctx, "objc_addMethod(): unknown class \"%s\"",
+      JS_ThrowTypeError( ctx, "objc_add_method(): unknown class \"%s\"",
                          classname);
       goto fail;
    }
@@ -2301,7 +2301,7 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
    if( mulle_objc_class_add_methodlist( cls, list))
    {
       JS_ThrowInternalError( ctx,
-                 "objc_addMethod(): the runtime refused \"%s\" on \"%s\"",
+                 "objc_add_method(): the runtime refused \"%s\" on \"%s\"",
                  selectorname, classname);
       goto fail;
    }
@@ -2382,12 +2382,12 @@ static void   mulle_js_objc_init( JSContext *ctx)
       knows its classes, and one may appear at any time */
    JS_SetObjCClassLookupFunc( ctx, mulle_js_objc_class_lookup, NULL);
 
-   mulle_js_objc_register_global( ctx, mulle_js_objc_getClass, "objc_getClass", 1);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_get_class, "objc_get_class", 1);
    mulle_js_objc_register_global( ctx, mulle_js_objc_call, "objc_call", 2);
    mulle_js_objc_register_global( ctx, mulle_js_objc_register_selector,
-                             "objc_registerSelector", 1);
+                             "objc_register_selector", 1);
    mulle_js_objc_register_global( ctx, mulle_js_objc_eval, "objc", 2);
-   mulle_js_objc_register_global( ctx, mulle_js_objc_add_method, "objc_addMethod", 4);
+   mulle_js_objc_register_global( ctx, mulle_js_objc_add_method, "objc_add_method", 4);
 }
 
 

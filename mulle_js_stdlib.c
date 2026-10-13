@@ -21,7 +21,7 @@
 //  library's own atom table.
 //
 //  The two classes are declared here because classes must exist in the table.
-//  Everything else the bridge adds -- objc_getClass and friends -- is not
+//  Everything else the bridge adds -- objc_get_class and friends -- is not
 //  declared here but registered at runtime with JS_NewCFunction(), so the
 //  bridge can keep its host functions in its own source files.
 //

@@ -43,8 +43,8 @@ void  test_rect( void)
     "var i = 0; \n"
     "for( i = 0; i < 10000; i++) \n"
     "{ \n"
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('printRect:'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel=objc_register_selector('printRect:'); \n"
     "objc_call( cls, sel, [ 18.0, 48.0, 1848, -1 ]); \n"
     "}\n"
     ];

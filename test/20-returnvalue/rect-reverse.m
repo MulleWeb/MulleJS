@@ -45,8 +45,8 @@ void  test_rect_reverse( void)
    js = [MulleJS object];
 
    [js runScriptUTF8String:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('rect'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel=objc_register_selector('rect'); \n"
     "var rect=objc_call( cls, sel, null); \n"
     "print( 'Rect:' + rect.toString()); \n"
    ];

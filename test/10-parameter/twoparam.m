@@ -38,8 +38,8 @@ void  test_twoparam( void)
    js = [MulleJS object];
 
    [js runScriptUTF8String:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('printInt:int:'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel=objc_register_selector('printInt:int:'); \n"
     "objc_call( cls, sel, 18, 48); \n"
    ];
 }

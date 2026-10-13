@@ -15,7 +15,7 @@ int  main( int argc, char *argv[])
       "   var r;\n"
       "\n"
       "   r = '';\n"
-      "   try { objc_getClass( 'NoSuchClass'); r += 'A'; } catch( e) { r += 'B'; }\n"
+      "   try { objc_get_class( 'NoSuchClass'); r += 'A'; } catch( e) { r += 'B'; }\n"
       "   try { objc( 'NoSuchClass', 'foo'); r += 'C'; } catch( e) { r += 'D'; }\n"
       "   return( r);\n"
       "}\n"

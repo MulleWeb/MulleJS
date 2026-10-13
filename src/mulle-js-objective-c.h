@@ -50,14 +50,14 @@
 // which is how [Foo bar] names a class without the class being a global: it is
 // called per send, so a class that appears later is found like any other.
 //
-// The globals are objc_getClass(), objc_call(), objc_registerSelector(),
-// objc_addMethod() and objc(). They are registered at runtime rather than
+// The globals are objc_get_class(), objc_call(), objc_register_selector(),
+// objc_add_method() and objc(). They are registered at runtime rather than
 // declared in a standard library, so a context has to be built with MulleJS's
 // own library only for the two userdata classes the bridge wraps values in (see
 // mulle_js_stdlib_ids-private.h) -- without those, wrapping an Objective-C
 // object is refused by the engine.
 //
-// objc_addMethod() is the one that goes the other way: it gives a class an
+// objc_add_method() is the one that goes the other way: it gives a class an
 // Objective-C method that is implemented by a JavaScript function.
 //
 void   mulle_js_init_objc( JSContext *ctx);

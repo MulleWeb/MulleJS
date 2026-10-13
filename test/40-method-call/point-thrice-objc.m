@@ -36,8 +36,8 @@ void  test_rect( void)
 
    // memo we do cls and sel just to keep the opcode trace more even
    [js runScriptUTF8String:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('printPoint:'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel=objc_register_selector('printPoint:'); \n"
     "var arr=[ 18.0, 48.0 ]; \n"
 //    "debugger; \n"
     "[Hello printPoint:arr]; \n"

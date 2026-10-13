@@ -44,8 +44,8 @@ int  main( int argc, char *argv[])
    js = [MulleJS object];
 
    [js runScriptUTF8String:""
-    "var cls=objc_getClass('Hello'); \n"
-    "var sel=objc_registerSelector('gimmeARect'); \n"
+    "var cls=objc_get_class('Hello'); \n"
+    "var sel=objc_register_selector('gimmeARect'); \n"
     "var arr=objc_call( cls, sel); \n"
     "print( 'value: ' + arr.toString()); \n"
    ];
