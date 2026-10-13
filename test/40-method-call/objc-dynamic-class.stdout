@@ -1,0 +1,4 @@
+typeof: undefined
+send: a class, resolved by name
+var: a JavaScript value
+send to var: undefined

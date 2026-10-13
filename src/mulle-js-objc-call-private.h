@@ -1497,6 +1497,47 @@ static JSValue   mjs_objc_dispatch( JSContext *ctx, id obj, SEL sel,
 
 
 /*
+ * The class-lookup hook: the receiver of a message send that is written as a
+ * bare name and is not a variable.
+ *
+ * `[Foo bar]` writes the receiver as a name, and in Objective-C that name is
+ * very often a class. The engine asks this hook -- through
+ * JS_SetObjCClassLookupFunc, once per send -- rather than having the bridge
+ * install a global per class:
+ *
+ *   - a class needs no global of its own, so attaching the bridge does not put
+ *     the whole universe into the global object;
+ *   - a class that appears after the context was created (a bundle is loaded,
+ *     a class is registered at runtime) is found like any other, because the
+ *     name is resolved at the send and not once at startup;
+ *   - JavaScript keeps its own namespace. The engine only asks about a name
+ *     that is not a variable, which is the same precedence the installed
+ *     globals had (they never overwrote an existing name);
+ *   - a name that is no class at all is an error that says so, instead of a
+ *     receiver that was silently not a class.
+ *
+ * The value returned is a userdata holding the Class pointer, the same value
+ * objc_getClass() yields, so `[Foo bar]` and `objc( objc_getClass( "Foo"),
+ * "bar")` reach the same dispatch. `name` is only valid for the duration of
+ * the call, so the error message is written here rather than by the caller --
+ * callers free their copy of the name on the way out.
+ */
+static JSValue   mjs_objc_class_lookup( JSContext *ctx, const char *name,
+                                        void *opaque)
+{
+   Class   cls;
+
+   (void) opaque;
+
+   cls = MulleObjCLookupClassByNameUTF8String( (char *) name);
+   if( ! cls)
+      return( JS_ThrowTypeError( ctx, "unknown class \"%s\"", name));
+
+   return( mjs_objc_value_from_object_userdata( ctx, cls));
+}
+
+
+/*
  * objc_getClass( "Foo") -- look up a class by name and wrap it.
  *
  * Registered at runtime rather than declared in the standard library, which is
@@ -1507,7 +1548,7 @@ static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
                                     int argc, JSValue *argv)
 {
    JSGCRef       name_ref;
-   Class         cls;
+   JSValue       result;
    char          *c;
    char          stack_buf[ 256];
    struct mjs_objc_temps   temps;
@@ -1529,14 +1570,12 @@ static JSValue   mjs_objc_getClass( JSContext *ctx, JSValue *this_val,
       return( JS_EXCEPTION);
    }
 
-   cls = MulleObjCLookupClassByNameUTF8String( c);
+   /* the copy has to outlive the lookup: the hook writes the error message
+      while `c` is still there, and temps_done() frees it */
+   result = mjs_objc_class_lookup( ctx, c, NULL);
    mjs_objc_temps_done( &temps);
    JS_DeleteGCRef( ctx, &name_ref);
-
-   if( ! cls)
-      return( JS_ThrowTypeError( ctx, "unknown class \"%s\"", c));
-
-   return( mjs_objc_value_from_object_userdata( ctx, cls));
+   return( result);
 }
 
 
@@ -2339,6 +2378,9 @@ static void   mjs_objc_init( JSContext *ctx)
 {
    JS_EnableObjectiveC( ctx, 1);
    JS_SetObjCSendFunc( ctx, mjs_objc_send, NULL);
+   /* a receiver written as a bare name is usually a class: only the runtime
+      knows its classes, and one may appear at any time */
+   JS_SetObjCClassLookupFunc( ctx, mjs_objc_class_lookup, NULL);
 
    mjs_objc_register_global( ctx, mjs_objc_getClass, "objc_getClass", 1);
    mjs_objc_register_global( ctx, mjs_objc_call, "objc_call", 2);

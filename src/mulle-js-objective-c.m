@@ -47,16 +47,19 @@
 //
 //  The two hand-rolled lookups the mujs version needed are gone. It passed
 //  lookup_infraclass_by_name()/lookup_selector_by_name() to js_enable_objective_c
-//  so the *parser* could turn the receiver of [recv a:x] into a class; this
-//  engine's parser has no such hook, because the send desugars to an ordinary
-//  method call on an ordinary expression.
+//  so the parser could turn the receiver of [recv a:x] into a class. Selector
+//  resolution is no longer an engine concern at all -- the send desugars to a
+//  method call and the bridge resolves the selector -- and the class lookup
+//  moved from the parser to the send: the engine asks for it while it evaluates
+//  the receiver, when the name turns out not to be a variable.
 //
-//  So `[NSString stringWithString:@"x"]` resolves NSString the way JavaScript
-//  resolves anything else -- as a global. That is what
-//  mjs_objc_install_class_globals() is for, and the rules it applies to keep
-//  naming a class from meaning "take over the global object" are there rather
-//  than in the engine because they are a policy of this embedding, not a
-//  property of the language.
+//  So `[NSString stringWithString:@"x"]` resolves NSString at the send, through
+//  the hook installed in mjs_objc_init(). The bridge used to install a global
+//  per class instead, which resolved only what existed when the context was
+//  created, could not name a class whose name was already taken, and put the
+//  whole universe into the global object. Resolving per send needs none of
+//  that, and it is what Objective-C does: a class name is just a name, and
+//  which classes exist is the runtime's answer, not a snapshot.
 //
 #include "mulle-js-objective-c.h"
 
@@ -65,9 +68,6 @@
 #import "MulleJS.h"
 
 #import "mulle-js-objc-call-private.h"
-
-// the complete universe type, because the class table is walked here
-#import <mulle-objc-runtime/mulle-objc-universe-struct.h>
 
 
 //
@@ -147,87 +147,6 @@
 
 
 //
-// Can this class name be written as a JavaScript variable at all?
-//
-// A name with a colon, a space or a leading digit in it can never appear as an
-// identifier, so installing it would only add a global nobody can name. The
-// rule is deliberately conservative: anything it is not sure about is left out,
-// because the cost of leaving a class out is a clear "not defined", and the
-// cost of putting a wrong one in is a global that shadows something.
-//
-static int   mjs_objc_is_class_name( char *name)
-{
-   unsigned char   c;
-
-   if( ! name)
-      return( 0);
-
-   c = (unsigned char) *name;
-   if( ! (c == '_' || c == '$' ||
-          (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
-      return( 0);
-
-   while( (c = (unsigned char) *++name))
-      if( ! (c == '_' || c == '$' ||
-             (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-             (c >= '0' && c <= '9')))
-         return( 0);
-
-   return( 1);
-}
-
-
-//
-// Install a global per class, so a class can be named in a send.
-//
-// Two rules, and both matter more than the feature:
-//
-//   - a name that already resolves is left alone. Every built-in and every
-//     global the standard library installs wins, so a class called Object or
-//     Function cannot shadow the real one -- it simply is not reachable this
-//     way, which is the safe direction to fail in;
-//   - only names that are usable as JavaScript identifiers are installed.
-//
-// The global object is held in a GCRef throughout: creating a wrapper's
-// prototype allocates, and the collector is compacting, so a plain local would
-// go stale partway through the walk.
-//
-static void   mjs_objc_install_class_globals( JSContext *ctx,
-                                              struct _mulle_objc_universe *universe)
-{
-   struct _mulle_objc_infraclass   *infra;
-   JSGCRef                         global_ref;
-   JSValue                         existing;
-   char                            *name;
-   intptr_t                        classid;
-
-   if( ! universe)
-      return;
-
-   JS_AddGCRef( ctx, &global_ref);
-   global_ref.val = JS_GetGlobalObject( ctx);
-
-   mulle_concurrent_hashmap_for( &universe->classtable, classid, infra)
-   {
-      name = (char *) _mulle_objc_infraclass_get_name( infra);
-      if( ! mjs_objc_is_class_name( name))
-         continue;
-
-      existing = JS_GetPropertyStr( ctx, global_ref.val, name);
-      if( ! JS_IsUndefined( existing))
-         continue;
-
-      /* the Class pointer as an object: an infraclass is only ever *used* as
-         an id here -- as a receiver, where the isa is read back out of it */
-      JS_SetPropertyStr( ctx, global_ref.val, name,
-                         mjs_objc_value_from_object_userdata( ctx, (id) infra));
-   }
-
-   JS_DeleteGCRef( ctx, &global_ref);
-}
-
-
-//
 // The public entry point. What it installs is in the private header; it is
 // non-static only because the bridge is a library, not a header-only unit.
 //
@@ -263,8 +182,6 @@ void   mulle_js_uninit_objc( JSContext *ctx)
 - (void) includeJavaScript
 {
    mulle_js_init_objc( _state);
-   mjs_objc_install_class_globals( _state,
-                                   mulle_objc_object_get_universe( self));
 }
 
 @end

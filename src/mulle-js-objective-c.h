@@ -43,7 +43,12 @@
 //
 //   - switch the message-send syntax on                (JS_EnableObjectiveC)
 //   - install the send hook                            (JS_SetObjCSendFunc)
+//   - install the class lookup for a send's receiver   (JS_SetObjCClassLookupFunc)
 //   - register the host globals                        (JS_NewCFunction)
+//
+// The class lookup is asked for the name of a receiver that is not a variable,
+// which is how [Foo bar] names a class without the class being a global: it is
+// called per send, so a class that appears later is found like any other.
 //
 // The globals are objc_getClass(), objc_call(), objc_registerSelector(),
 // objc_addMethod() and objc(). They are registered at runtime rather than
