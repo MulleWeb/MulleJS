@@ -1,0 +1,10 @@
+top: 4.5 Bochum 1848 false true true
+ok   typed declarations in a method body (22)
+ok   a class name is a type name, and self is the receiver (5/true)
+ok   a typed for initialiser (10)
+ok   a type name at the start of a statement declares
+ok   a name that is not a type name is still an expression
+ok   a struct name is a type name
+MulleJS: SyntaxError: expecting ';'
+    at <string>:1:10
+ok   an unknown type name is refused

@@ -44,11 +44,23 @@
 //   - switch the message-send syntax on                (JS_EnableObjectiveC)
 //   - install the send hook                            (JS_SetObjCSendFunc)
 //   - install the class lookup for a send's receiver   (JS_SetObjCClassLookupFunc)
+//   - install the type names for a local declaration    (JS_SetObjCTypeNameFunc)
 //   - register the host globals                        (JS_NewCFunction)
 //
 // The class lookup is asked for the name of a receiver that is not a variable,
 // which is how [Foo bar] names a class without the class being a global: it is
 // called per send, so a class that appears later is found like any other.
+//
+// The type-name lookup is asked for the word that starts a local declaration,
+// which is what tells `NSString *s;` from `a * b;` -- the same tokens, and the
+// engine has no types to tell them apart with. It is asked about text, so
+// answering costs no string; a class name is a type name, because that is what
+// it is in Objective-C, and the C and Foundation words a method body is written
+// with are a list the bridge keeps -- the struct name NSRange included, since a
+// value of one is carried as a JavaScript array like any other struct. A name
+// that is none of those is not a type, so a
+// declaration of one is the syntax error it would be in JavaScript instead of
+// quietly becoming a variable of an unknown type.
 //
 // The globals are objc_get_class(), objc_call(), objc_register_selector(),
 // objc_add_method() and objc(). They are registered at runtime rather than
@@ -58,7 +70,11 @@
 // object is refused by the engine.
 //
 // objc_add_method() is the one that goes the other way: it gives a class an
-// Objective-C method that is implemented by a JavaScript function.
+// Objective-C method that is implemented by a JavaScript function. A '+' in front
+// of the selector names a class method ("+add:to:"), no sign an instance method,
+// and the signature may be left out -- null -- for a method that is already
+// compiled: the runtime has it, and it is the one that counts, so a stated
+// signature is only checked against it.
 //
 // The names are JavaScript's, and they are the one place the project prefix is
 // not used: `objc_` came from the mujs bridge, which took it from Apple's

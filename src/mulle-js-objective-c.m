@@ -42,8 +42,14 @@
 //  stays here is the part that needs MulleJS itself:
 //
 //    - how an Objective-C object presents itself to JavaScript, which is a
-//      category on each value class rather than a switch in the converter;
-//    - the includeJavaScript hook that MulleJS runs over its categories.
+//      category on each value class rather than a switch in the converter.
+//
+//  The bridge installs itself from -[MulleJS init] and not through the
+//  includeJavaScript chain the other categories use. It cannot: mulle-objc
+//  wants a category that overrides a method of another category to depend on
+//  it, and the category the bridge followed -- MulleJS( Canvas) -- is in
+//  MulleGraphicsJS, which depends on MulleJS. A library cannot depend on its
+//  own dependent, so being part of that chain is not an option here.
 //
 //  The two hand-rolled lookups the mujs version needed are gone. It passed
 //  lookup_infraclass_by_name()/lookup_selector_by_name() to js_enable_objective_c
@@ -169,19 +175,13 @@ void   mulle_js_uninit_objc( JSContext *ctx)
    mulle_js_objc_uninit( ctx);
 }
 
-
-@implementation MulleJS( MulleJSObjectiveC)
-
-
 //
-// Run by -[MulleJS init] over every category that defines it, in order of
-// +load. That ordering is why the syntax and the hook are installed here rather
-// than in -init: a category that wants to add globals of its own runs either
-// before or after this one, and MulleJS is first in the chain.
+// There is no MulleJS( MulleJSObjectiveC) category installing the bridge. It
+// used to be one, in the includeJavaScript chain, which put the syntax, the
+// hook and the host globals in place at whatever point in the chain +load
+// happened to give it -- after MulleJS( Canvas) in a build that linked
+// MulleGraphicsJS, before it in a build that did not. -[MulleJS init] calls
+// mulle_js_init_objc() before the chain instead: the bridge is MulleJS's own,
+// it is what the categories in the chain build on, and this makes it first
+// everywhere rather than somewhere.
 //
-- (void) includeJavaScript
-{
-   mulle_js_init_objc( _state);
-}
-
-@end

@@ -1,0 +1,13 @@
+ok   compiled +add:to: (7)
+ok   compiled -add:to: (7)
+ok   poked +add:to: (12)
+ok   poked -add:to: (8)
+ok   reloaded +add:to: (-1)
+ok   reloaded -add:to: still (8)
+ok   reloaded -add:to: (1)
+ok   reloaded +add:to: still (-1)
+refused: BD
+ok   a refusal registered nothing (-1)
+accepted: E
+ok   a stated signature that agrees is accepted (17)
+ok   the instance method is where it was (1)

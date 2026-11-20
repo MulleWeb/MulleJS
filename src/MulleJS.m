@@ -302,6 +302,11 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
     * (i.e. MulleJS first, then the earliest loaded category etc.
     * This is inverse from regular method lookup, which starts add the last
     * loaded category
+    *
+    * The order is not incidental: mulle-objc requires a category that overrides
+    * the method of another category to depend on it, so the chain is exactly
+    * the dependency chain the categories declare, and a category that declares
+    * none is in no particular order and an error at load time.
     */
    n    = _mulle__pointerarray_get_count( &Self.includes);
    imps = (IMP *) _mulle__pointerarray_get_pointers( &Self.includes);
@@ -327,9 +332,17 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 // this; the engine here hands the exception back instead, and swallowing it
 // would leave a failing script looking like a script that did nothing.
 //
+// The backtrace is part of the report, not a debugging extra: for a parse error
+// it *is* the position ("at <string>:12:34"), and a host that only gets "unexpected
+// character in expression" has to guess where to put the cursor. The engine keeps
+// both the position and the frames in the exception, so they are printed here --
+// there is no second call that could fetch them later for the same exception.
+//
 - (void) reportException:(JSValue) exception
 {
    JSCStringBuf   buf;
+   JSGCRef        exception_ref;
+   JSGCRef        stack_ref;
    JSValue        obj;
    const char     *s;
 
@@ -337,6 +350,30 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
    s   = JS_ToCString( _state, obj, &buf);
    if( s)
       mulle_printf( "MulleJS: %s\n", s);
+
+   //
+   // Both the exception and its backtrace are rooted: looking the property up
+   // allocates, and the collector is compacting.
+   //
+   JS_AddGCRef( _state, &exception_ref);
+   JS_AddGCRef( _state, &stack_ref);
+   exception_ref.val = obj;
+   stack_ref.val     = JS_UNDEFINED;
+
+   stack_ref.val = JS_GetPropertyStr( _state, exception_ref.val, "stack");
+   if( ! JS_IsException( stack_ref.val) &&
+       ! JS_IsUndefined( stack_ref.val) &&
+       ! JS_IsNull( stack_ref.val))
+   {
+      // printed right after it is fetched: JS_ToCString() points into the
+      // engine's string, which only stays put until the next allocation
+      s = JS_ToCString( _state, stack_ref.val, &buf);
+      if( s)
+         mulle_printf( "%s", s);
+   }
+
+   JS_DeleteGCRef( _state, &stack_ref);
+   JS_DeleteGCRef( _state, &exception_ref);
 
    (void) exception;
 }
@@ -389,6 +426,15 @@ static void   callIncludeJavaScriptMethods( MulleJS *self)
 
       JS_Eval( _state, stacktrace_js, strlen( stacktrace_js), "MulleJS", 0);
    }
+
+   //
+   // The bridge goes first and is not part of the chain below: the categories
+   // that follow add globals and functions and expect the Objective-C syntax
+   // and its send hook to be there already. It cannot be a chain member either,
+   // since its only predecessor -- MulleJS( Canvas) -- lives in a library that
+   // depends on this one, and a library cannot depend on its own dependent.
+   //
+   mulle_js_init_objc( _state);
 
    callIncludeJavaScriptMethods( self);
 

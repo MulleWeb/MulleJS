@@ -685,14 +685,25 @@ static JSValue   mulle_js_objc_value_from_object( JSContext *ctx, id obj)
  *
  * Numbers, strings and booleans are accepted directly and become NSNumber /
  * NSString, an "id" userdata unwraps to the object it holds, an array becomes
- * an NSArray, and null becomes NSNull.
+ * an NSArray, and a plain JavaScript object an NSMutableDictionary.
  *
  * A plain JavaScript object has no conversion yet -- see the note at the top of
  * the file. It is refused rather than passed through, so a caller gets a clear
  * error instead of a partially converted argument.
+ *
+ * null is nil, which is `allow_nil`: JavaScript's null is Objective-C's nil
+ * everywhere the two meet -- a null that came back from a method that returned
+ * nil goes in again as nil, and `[nil foo]` is a send to nil. That is the whole
+ * reason MULLE_JS_NO_OBJECT exists and is not nil.
+ *
+ * Inside a collection it cannot be: an NSArray or NSDictionary does not hold
+ * nil, so an element or value that is null is NSNull there, which is what
+ * NSNull is for. A script that means NSNull outside a collection asks for it
+ * (objc( 'NSNull', 'null')), and that is a userdata like any other object.
  */
 static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
-                                        struct mulle_js_objc_temps *temps)
+                                        struct mulle_js_objc_temps *temps,
+                                        int allow_nil)
 {
    JSCStringBuf            buf;
    JSGCRef                 elem_ref;
@@ -709,7 +720,7 @@ static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
       return( MULLE_JS_NO_OBJECT);
 
    if( JS_IsNull( v))
-      return( [NSNull null]);
+      return( allow_nil ? nil : [NSNull null]);
 
    if( JS_IsBool( v))
       return( [NSNumber numberWithBool:(BOOL) (v == JS_TRUE)]);
@@ -743,7 +754,8 @@ static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
       for( i = 0; i < n; i++)
       {
          elem_ref.val = JS_GetPropertyUint32( ctx, v, (uint32_t) i);
-         obj          = mulle_js_objc_object_from_value( ctx, elem_ref.val, temps);
+         /* an element cannot be nil, so a null one is NSNull -- see above */
+         obj          = mulle_js_objc_object_from_value( ctx, elem_ref.val, temps, 0);
          if( obj == MULLE_JS_NO_OBJECT)
          {
             JS_DeleteGCRef( ctx, &elem_ref);
@@ -829,7 +841,7 @@ static id   mulle_js_objc_object_from_value( JSContext *ctx, JSValue v,
              JS_IsFunction( ctx, value_ref.val))
             continue;
 
-         obj = mulle_js_objc_object_from_value( ctx, value_ref.val, temps);
+         obj = mulle_js_objc_object_from_value( ctx, value_ref.val, temps, 0);
          if( obj == MULLE_JS_NO_OBJECT)
          {
             r = 1;
@@ -877,11 +889,9 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
                                       char **ptype, JSValue v,
                                       struct mulle_js_objc_temps *temps)
 {
-   JSCStringBuf   buf;
    JSGCRef        elem_ref;
    BOOL           flag;
    double         d;
-   char           stack_buf[ 256];
    char           *c;
    char           *s;
    char           *type;
@@ -895,7 +905,7 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
    switch( *type)
    {
    case _C_ID :
-      obj = mulle_js_objc_object_from_value( ctx, v, temps);
+      obj = mulle_js_objc_object_from_value( ctx, v, temps, 1);
       if( obj == MULLE_JS_NO_OBJECT)
          return( -1);
       mulle_metaabi_push_pointer( ap[0], obj);
@@ -910,7 +920,15 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
    case _C_CHARPTR :
       if( ! JS_IsString( ctx, v))
          return( -1);
-      c = mulle_js_objc_copy_cstring( ctx, v, stack_buf, sizeof( stack_buf), temps);
+      /*
+       * Heap only, never the stack buffer: this pointer is an argument of a
+       * call made after this function has returned, so a stack copy would be
+       * dead by the time the method reads it -- which is what made a short
+       * `[context useFontWithNameUTF8String:"sans"]` arrive as garbage. Points
+       * into a JS string are not an option either: the compacting collector
+       * can move them. So: copy, register with `temps`, freed after the call.
+       */
+      c = mulle_js_objc_copy_cstring( ctx, v, NULL, 0, temps);
       if( ! c)
          return( -1);
       mulle_metaabi_push_pointer( ap[0], c);
@@ -1071,8 +1089,6 @@ static int   mulle_js_objc_build_argument( JSContext *ctx,
       return( mulle_js_objc_build_argument( ctx, ap, &type, v, temps));
 
    default :
-      (void) buf;
-      (void) stack_buf;
       return( -1);
    }
 }
@@ -1342,13 +1358,15 @@ static JSValue   mulle_js_objc_dispatch( JSContext *ctx, id obj, SEL sel,
    temps.n = 0;
 
    /*
-    * Objective-C can send to nil; JavaScript has no nil to hand back, so a
-    * nil receiver yields undefined. This is also the guard for a userdata whose
-    * opaque pointer is NULL, which the conversion above cannot tell apart from
-    * an object that failed to convert -- both arrive here as nil.
+    * A send to nil answers nil, the same value nil is everywhere else -- the
+    * receiver is not a special case, it is just nil. The second test is the
+    * one that *is* special: MULLE_JS_NO_OBJECT means the receiver never became
+    * an object at all, which is a failure rather than a nil, and says so.
     */
-   if( ! obj || obj == MULLE_JS_NO_OBJECT)
+   if( obj == MULLE_JS_NO_OBJECT)
       return( JS_UNDEFINED);
+   if( ! obj)
+      return( JS_NULL);
 
    cls    = _mulle_objc_object_get_isa( obj);
    method = mulle_objc_class_defaultsearch_method( cls, sel);
@@ -1538,6 +1556,76 @@ static JSValue   mulle_js_objc_class_lookup( JSContext *ctx, const char *name,
 
 
 /*
+ * The words a method body may write as a type.
+ *
+ * This is a question about the *grammar* -- the engine asks it
+ * (JS_SetObjCTypeNameFunc) before it reads a local declaration, because
+ * `Foo *bar;` and `a * b;` are the same three tokens to a grammar that has no
+ * types in it -- so what belongs here is exactly those names that introduce a
+ * declaration, and nothing about how wide they are. The encodings stay where
+ * they are: mulle_js_objc_build_argument() and its opposite are what these
+ * names become at a call.
+ *
+ * The scalar typedefs of the Foundation this bridge already links are in,
+ * because a method body is written with them, and so is NSRange -- the struct a
+ * method body keeps writing. A value of a struct is carried like any other,
+ * as a JavaScript array, through the same MetaABI path everywhere else
+ * (mulle_js_objc_value_from_metaabi()), and a declaration's type is parsed and
+ * not obeyed, so a struct name here costs no more than a scalar one.
+ *
+ * Deliberately out:
+ *
+ *   - a struct name this bridge does not know: NSRange above is the only struct
+ *     this tree has, and the runtime keeps a registry of *classes* and none of
+ *     structs, so a framework's own struct cannot be answered here;
+ *   - `static`, because the lifetime of a JavaScript variable is the call and a
+ *     static local's is not, so accepting it would be a quiet lie; `volatile`
+ *     and `register` are in because they cost nothing but parse, and `const` is
+ *     not here at all -- it is a JavaScript keyword, so it never arrives as an
+ *     identifier and the engine recognises it itself as a qualifier;
+ *   - the framework typedefs that are neither, which an app knows and this does
+ *     not: `instancetype` is `id` in disguise, and `id` is a keyword the engine
+ *     itself already has.
+ */
+static char   *mulle_js_objc_type_names[] =
+{
+   "void", "char", "short", "int", "long", "float", "double", "signed",
+   "unsigned", "_Bool", "BOOL", "id", "Class", "SEL",
+   "volatile", "register",
+   "NSInteger", "NSUInteger", "CGFloat", "NSTimeInterval",
+   "NSRange",
+   NULL
+};
+
+
+/*
+ * Is this name a type name?
+ *
+ * The words above, plus every class the runtime has -- a class name *is* a type
+ * name in Objective-C, the same way it is a receiver, and the answer is
+ * authoritative for a class that was loaded after the context was created.
+ *
+ * A plain lookup, not a class: no wrapper is built, nothing is created, and the
+ * answer cannot fail, which is what the engine's hook wants -- it is asked
+ * while parsing, about a name, and a name is a type or it is not.
+ */
+static int   mulle_js_objc_is_type_name( JSContext *ctx, const char *name,
+                                         void *opaque)
+{
+   int   i;
+
+   (void) ctx;
+   (void) opaque;
+
+   for( i = 0; mulle_js_objc_type_names[ i]; i++)
+      if( ! strcmp( name, mulle_js_objc_type_names[ i]))
+         return( 1);
+
+   return( MulleObjCLookupClassByNameUTF8String( (char *) name) != Nil);
+}
+
+
+/*
  * objc_get_class( "Foo") -- look up a class by name and wrap it.
  *
  * Registered at runtime rather than declared in the standard library, which is
@@ -1604,12 +1692,18 @@ static JSValue   mulle_js_objc_send( JSContext *ctx, JSValue *this_val,
    if( JS_GetClassID( ctx, *this_val) == MULLE_JS_ID_USERDATA_CLASS)
       obj = (id) JS_GetOpaque( ctx, *this_val);
    if( ! obj || obj == MULLE_JS_NO_OBJECT)
+   {
       /*
-       * Not an Objective-C object. JavaScript has no nil to hand back, so an
-       * unresolvable receiver is undefined -- which is also what a send to a
-       * plain JS object does when no hook is installed.
+       * Not an Objective-C object. A nil receiver is nil and answers nil, the
+       * same value nil has everywhere else -- the engine hands a null or
+       * undefined receiver over as `this` (see objc_get_field2) precisely so
+       * that a send to nil can be answered rather than refused. Anything else
+       * that is not an object is unresolved, and undefined says so.
        */
+      if( JS_IsNull( *this_val) || JS_IsUndefined( *this_val))
+         return( JS_NULL);
       return( JS_UNDEFINED);
+   }
 
    return( mulle_js_objc_dispatch( ctx, obj,
                               mulle_objc_methodid_from_string( (char *) selector),
@@ -1639,7 +1733,7 @@ static JSValue   mulle_js_objc_call( JSContext *ctx, JSValue *this_val,
                  "objc_call() needs a receiver and a selector"));
 
    temps.n = 0;
-   obj     = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps);
+   obj     = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps, 1);
    /* the receiver's string copies were consumed when the object was made */
    mulle_js_objc_temps_done( &temps);
 
@@ -1792,7 +1886,7 @@ static JSValue   mulle_js_objc_eval( JSContext *ctx, JSValue *this_val,
    }
 
    if( obj == MULLE_JS_NO_OBJECT)
-      obj = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps);
+      obj = mulle_js_objc_object_from_value( ctx, argv[ 0], &temps, 1);
 
    if( obj == MULLE_JS_NO_OBJECT)
    {
@@ -1850,25 +1944,56 @@ static JSValue   mulle_js_objc_eval( JSContext *ctx, JSValue *this_val,
  * as soon as anything allocates.
  *
  * Entries are only appended -- never moved and never removed. A JSGCRef keeps
- * a pointer into the engine's list of them, so a realloc() that relocated a
- * rooted entry, or a removal that shifted the entries behind it, would corrupt
- * that list. Removal therefore means emptying an entry in place: `ctx` becomes
- * NULL, which is what makes it unusable, and registering the same class and
- * selector again reuses the slot.
+ * a pointer into the engine's list of them, so a relocation of a rooted entry,
+ * or a removal that shifted the entries behind it, would corrupt that list.
+ * Removal therefore means emptying an entry in place: `ctx` becomes NULL,
+ * which is what makes it unusable, and registering the same class and selector
+ * again reuses the slot.
+ *
+ * That is why the entries live in blocks that are allocated once and never
+ * touched again, rather than in a table that grows. A growth by realloc() moves
+ * the entries -- and the engine was told the address of every one of them. It
+ * was measured: the twelfth registration, which is the first that had to grow
+ * past the initial eight, segfaulted at teardown, and everything smaller than
+ * that had hidden it since the table was written.
+ *
+ * `is_meta` is part of the key, not decoration: an infraclass and its metaclass
+ * report the same classid, so (universe, classid, methodid) names `+foo` and
+ * `-foo` with one key and registering both would hand one of them the other's
+ * function. The class *kind* is what tells them apart, and it is read off the
+ * class the dispatch found the method on -- see the trampoline.
  */
 struct mulle_js_objc_method
 {
    struct _mulle_objc_universe   *universe;
    JSContext                     *ctx;
    mulle_objc_classid_t          classid;
+   int                           is_meta;
    mulle_objc_methodid_t         methodid;
    JSGCRef                       function;
 };
 
 
-static struct mulle_js_objc_method   *mulle_js_objc_method_table;
-static unsigned int             mulle_js_objc_method_n;
-static unsigned int             mulle_js_objc_method_capacity;
+/*
+ * How many entries one block holds. The newest block is at the head of the
+ * list, so a lookup walks from the most recently started one -- the same order
+ * the runtime searches its methodlists in.
+ *
+ * A block is never filled in again after it is left: once `n_entries` reached
+ * the end of it, the next registration starts a new one. Growing the last block
+ * instead would need a realloc(), which is the thing that must not happen here.
+ */
+#define MULLE_JS_METHOD_BLOCK   8
+
+struct mulle_js_objc_methodblock
+{
+   struct mulle_js_objc_methodblock   *next;
+   unsigned int                       n_entries;
+   struct mulle_js_objc_method        entries[ MULLE_JS_METHOD_BLOCK];
+};
+
+
+static struct mulle_js_objc_methodblock   *mulle_js_objc_method_blocks;
 
 
 /*
@@ -1882,27 +2007,61 @@ static unsigned int             mulle_js_objc_method_capacity;
 static struct mulle_js_objc_method   *
    mulle_js_objc_method_find( struct _mulle_objc_universe *universe,
                          mulle_objc_classid_t classid,
+                         int is_meta,
                          mulle_objc_methodid_t methodid,
                          int usable)
 {
-   struct mulle_js_objc_method   *p;
-   unsigned int             i;
+   struct mulle_js_objc_methodblock   *block;
+   struct mulle_js_objc_method        *p;
+   unsigned int                       i;
 
-   p = mulle_js_objc_method_table;
-   for( i = 0; i < mulle_js_objc_method_n; i++, p++)
+   for( block = mulle_js_objc_method_blocks; block; block = block->next)
    {
-      if( p->universe != universe)
-         continue;
-      if( p->classid != classid)
-         continue;
-      if( p->methodid != methodid)
-         continue;
+      for( i = 0; i < block->n_entries; i++)
+      {
+         p = &block->entries[ i];
 
-      if( usable && ! p->ctx)
-         return( NULL);
-      return( p);
+         if( p->universe != universe)
+            continue;
+         if( p->classid != classid)
+            continue;
+         if( p->is_meta != is_meta)
+            continue;
+         if( p->methodid != methodid)
+            continue;
+
+         if( usable && ! p->ctx)
+            return( NULL);
+         return( p);
+      }
    }
    return( NULL);
+}
+
+
+/*
+ * A slot for a new entry, or NULL if there is no memory for another block.
+ *
+ * The block is not zeroed: the caller fills in every field, and `function` is
+ * registered with JS_AddGCRef(), which is what makes the slot's address the
+ * engine's business. Nothing here may move afterwards.
+ */
+static struct mulle_js_objc_method   *mulle_js_objc_method_new_entry( void)
+{
+   struct mulle_js_objc_methodblock   *block;
+
+   block = mulle_js_objc_method_blocks;
+   if( ! block || block->n_entries >= MULLE_JS_METHOD_BLOCK)
+   {
+      block = malloc( sizeof( struct mulle_js_objc_methodblock));
+      if( ! block)
+         return( NULL);
+
+      block->next                 = mulle_js_objc_method_blocks;
+      block->n_entries            = 0;
+      mulle_js_objc_method_blocks = block;
+   }
+   return( &block->entries[ block->n_entries++]);
 }
 
 
@@ -1954,7 +2113,8 @@ static void   *mulle_js_objc_method_trampoline( void *self,
    struct mulle_objc_typeinfo                info;
    struct mulle_objc_typeinfo                rvalInfo;
    struct _mulle_objc_universe               *universe;
-   struct _mulle_objc_class                  *cls;
+   struct _mulle_objc_searcharguments        search;
+   struct _mulle_objc_searchresult           searchresult;
    struct _mulle_objc_class                  *isa;
    struct _mulle_objc_descriptor             *descriptor;
    struct _mulle_objc_method                 *method;
@@ -1963,6 +2123,7 @@ static void   *mulle_js_objc_method_trampoline( void *self,
    struct mulle_js_objc_temps                     temps;
    JSContext                                 *ctx;
    char                                      *signature;
+   unsigned int                              inheritance;
    void                                      *result;
    void                                      *vparam;
    int                                       i;
@@ -1971,21 +2132,27 @@ static void   *mulle_js_objc_method_trampoline( void *self,
    universe = mulle_objc_object_get_universe( self);
 
    /*
-    * Inheriting a JavaScript method is a lookup like any other, so the walk up
-    * the class chain is here: a method added to a class is inherited by its
-    * subclasses, exactly as a compiled one would be.
+    * The entry is keyed by the class the *dispatch* found the method on, and
+    * this is the search that says which class that was. It is the search a send
+    * does -- default arguments, the class's own inheritance scheme -- so the
+    * class it names is the class whose methodlist was picked, which is the
+    * class the method was registered on: a superclass, when the method was
+    * registered there and inherited here. That is also why the kind comes from
+    * this class and not from isa: a class send is answered by the metaclass and
+    * is_meta has to say so.
     */
-   entry = NULL;
-   for( cls = isa; cls; cls = _mulle_objc_class_get_superclass( cls))
-   {
-      entry = mulle_js_objc_method_find( universe,
-                                    _mulle_objc_class_get_classid( cls),
-                                    _cmd, 1);
-      if( entry)
-         break;
-   }
+   search      = mulle_objc_searcharguments_make_default( _cmd);
+   inheritance = _mulle_objc_class_get_inheritance( isa);
+   method      = mulle_objc_class_search_method( isa, &search, inheritance,
+                                                 &searchresult);
 
-   method = mulle_objc_class_defaultsearch_method( isa, _cmd);
+   entry = NULL;
+   if( method)
+      entry = mulle_js_objc_method_find( universe,
+                                    _mulle_objc_class_get_classid( searchresult.class),
+                                    _mulle_objc_class_is_metaclass( searchresult.class),
+                                    _cmd, 1);
+
    if( ! entry || ! method)
    {
       /*
@@ -2168,18 +2335,63 @@ cleanup:
  */
 static void   mulle_js_objc_uninit( JSContext *ctx)
 {
-   struct mulle_js_objc_method   *p;
-   unsigned int             i;
+   struct mulle_js_objc_methodblock   *block;
+   struct mulle_js_objc_method        *p;
+   unsigned int                       i;
 
-   p = mulle_js_objc_method_table;
-   for( i = 0; i < mulle_js_objc_method_n; i++, p++)
+   for( block = mulle_js_objc_method_blocks; block; block = block->next)
    {
-      if( p->ctx != ctx)
-         continue;
+      for( i = 0; i < block->n_entries; i++)
+      {
+         p = &block->entries[ i];
+         if( p->ctx != ctx)
+            continue;
 
-      JS_DeleteGCRef( ctx, &p->function);
-      p->function.val = JS_UNDEFINED;
-      p->ctx          = NULL;
+         JS_DeleteGCRef( ctx, &p->function);
+         p->function.val = JS_UNDEFINED;
+         p->ctx          = NULL;
+      }
+   }
+}
+
+
+/*
+ * Whether two signatures say the same thing, as far as text can tell.
+ *
+ * The compiled form carries something a hand-written signature never has: the
+ * ABI offset and size of every argument, which is how mulle-clang writes it.
+ * -[Adder add:to:] is "i24@0:8i16i20", and the "i@:ii" a script would write for
+ * it is the same signature with those numbers dropped. Comparing the two as
+ * strings would therefore call every takeover a mistake, so the digits are
+ * dropped from both sides before comparing.
+ *
+ * The comparison is a smoke test, not a proof: a digit inside an array, struct
+ * or bitfield encoding is part of the type, and dropping it there can make two
+ * different signatures look alike. That is the harmless direction -- the
+ * runtime's signature is the one that gets used either way, so the worst this
+ * misses is the report of a stated signature that would have been ignored
+ * anyway.
+ */
+static int   mulle_js_objc_signature_matches( char *a, char *b)
+{
+   for( ;;)
+   {
+      if( *a >= '0' && *a <= '9')
+      {
+         ++a;
+         continue;
+      }
+      if( *b >= '0' && *b <= '9')
+      {
+         ++b;
+         continue;
+      }
+      if( *a != *b)
+         return( 0);
+      if( ! *a)
+         return( 1);
+      ++a;
+      ++b;
    }
 }
 
@@ -2187,26 +2399,42 @@ static void   mulle_js_objc_uninit( JSContext *ctx)
 /*
  * objc_add_method( class, selector, signature, function) -- the interface.
  *
- * The signature is given, not derived: the method the JavaScript function
- * implements does not exist anywhere the runtime could have read it from, which
- * is the whole point of adding it. The class and the selector are named, so a
- * call site can use the spelling it already uses.
+ * The selector carries the method's sign: "+add:to:" is a class method and
+ * "add:to:" an instance method. That is how the source writes a method too, so
+ * there is one spelling for it and not two, and a loaded file can hand over its
+ * own. The sign is dropped before the selector is hashed; a '+' or '-' anywhere
+ * else in a selector is part of its name.
+ *
+ * The signature may be null, and for a method that is already compiled it is
+ * better left out: the runtime knows it, this one would be a copy of what the
+ * compiler already decided, and a copy can disagree. A *new* method has no
+ * signature anywhere but here, so there it is still required. When one is given
+ * for a method that exists, it is checked against the runtime's and then
+ * dropped: the runtime's signature is the one that is used, because the method
+ * keeps the shape its callers were compiled against. A signature that does not
+ * agree is an error rather than something to shrug at, since it means the
+ * script is wrong about the method it is replacing -- see
+ * mulle_js_objc_signature_matches() for what "agree" can mean here.
  *
  * Registering a class/selector pair twice replaces the function instead of
  * adding a second methodlist: there is no "remove method" in the runtime, and
  * the trampoline reads the function out of the table, so the replacement is the
- * one that takes effect.
+ * one that takes effect. The signature of the first registration is the one the
+ * method was created with, and asking for another one here is that error.
  */
 static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
                                       int argc, JSValue *argv)
 {
    struct mulle_js_objc_method           *entry;
-   struct mulle_js_objc_method           *table;
    struct _mulle_objc_methodlist    *list;
    struct _mulle_objc_method        *method;
+   struct _mulle_objc_method        *compiled;
+   struct _mulle_objc_searcharguments    search;
+   struct _mulle_objc_searchresult       searchresult;
    struct _mulle_objc_universe      *universe;
    struct _mulle_objc_infraclass    *infra;
    struct _mulle_objc_class         *cls;
+   struct _mulle_objc_class         *target;
    mulle_objc_classid_t             classid;
    mulle_objc_methodid_t            methodid;
    JSGCRef                          class_ref;
@@ -2219,14 +2447,16 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
    char                             *classname;
    char                             *selectorname;
    char                             *signature;
-   unsigned int                     capacity;
+   char                             *runtimesignature;
+   int                              is_meta;
+   int                              has_signature;
 
    (void) this_val;
 
    if( argc < 4)
       return( JS_ThrowTypeError( ctx,
                  "objc_add_method() needs a class, a selector, a signature "
-                 "and a function"));
+                 "(null for a compiled method) and a function"));
 
    if( ! JS_IsFunction( ctx, argv[ 3]))
       return( JS_ThrowTypeError( ctx,
@@ -2247,10 +2477,22 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
                                       sizeof( class_buf), &temps);
    selectorname = mulle_js_objc_copy_cstring( ctx, selector_ref.val, selector_buf,
                                          sizeof( selector_buf), &temps);
-   signature = mulle_js_objc_copy_cstring( ctx, signature_ref.val, signature_buf,
-                                      sizeof( signature_buf), &temps);
-   if( ! classname || ! selectorname || ! signature)
+
+   /* a signature that is not there is not an error yet: a method that is
+      already compiled brings its own */
+   has_signature = ! (JS_IsNull( argv[ 2]) || JS_IsUndefined( argv[ 2]));
+   signature     = NULL;
+   if( has_signature)
+      signature = mulle_js_objc_copy_cstring( ctx, signature_ref.val, signature_buf,
+                                         sizeof( signature_buf), &temps);
+   if( ! classname || ! selectorname || (has_signature && ! signature))
       goto fail;
+
+   /* '+' in front of the selector is a class method, '-' is an instance method
+      spelled out, neither is part of the name */
+   is_meta = (selectorname[ 0] == '+');
+   if( selectorname[ 0] == '+' || selectorname[ 0] == '-')
+      ++selectorname;
 
    infra = MulleObjCLookupClassByNameUTF8String( classname);
    if( ! infra)
@@ -2260,12 +2502,60 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
       goto fail;
    }
 
-   cls      = _mulle_objc_infraclass_as_class( infra);
+   cls    = _mulle_objc_infraclass_as_class( infra);
+   target = is_meta
+            ? _mulle_objc_metaclass_as_class( _mulle_objc_infraclass_get_metaclass( infra))
+            : cls;
+
    universe = _mulle_objc_class_get_universe( cls);
    classid  = _mulle_objc_class_get_classid( cls);
    methodid = mulle_objc_methodid_from_string( selectorname);
 
-   entry = mulle_js_objc_method_find( universe, classid, methodid, 0);
+   /*
+    * What a send would find if this registration did not happen: a compiled
+    * method to take over, or one added earlier -- whose signature is the one it
+    * was created with, so a reload can leave the signature out too. The search
+    * is over the class the methodlist goes to, because that is where a send of
+    * this kind looks, and it does not run class setup, which adding a method
+    * has no business doing.
+    */
+   search            = mulle_objc_searcharguments_make_default( methodid);
+   search.initialize = 0;
+   compiled          = mulle_objc_class_search_method( target, &search,
+                                                       _mulle_objc_class_get_inheritance( target),
+                                                       &searchresult);
+   runtimesignature  = compiled
+                       ? (char *) _mulle_objc_descriptor_get_signature(
+                                     _mulle_objc_method_get_descriptor( compiled))
+                       : NULL;
+
+   if( ! runtimesignature)
+   {
+      if( ! has_signature)
+      {
+         JS_ThrowTypeError( ctx,
+                    "objc_add_method(): %s\"%s\" is not compiled, so its "
+                    "signature has to be given",
+                    is_meta ? "+" : "-", selectorname);
+         goto fail;
+      }
+   }
+   else
+   {
+      if( has_signature && ! mulle_js_objc_signature_matches( signature, runtimesignature))
+      {
+         JS_ThrowTypeError( ctx,
+                    "objc_add_method(): %s\"%s\" is compiled as \"%s\", "
+                    "not as \"%s\"",
+                    is_meta ? "+" : "-", selectorname,
+                    runtimesignature, signature);
+         goto fail;
+      }
+      /* the method keeps the signature its callers were compiled against */
+      signature = runtimesignature;
+   }
+
+   entry = mulle_js_objc_method_find( universe, classid, is_meta, methodid, 0);
    if( entry)
    {
       /* replacing: a method added earlier, whose interpreter may be gone */
@@ -2284,6 +2574,12 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
     * as long as the class exists, and there is no way to take it back. It also
     * invalidates the class caches, so a send that has been through here before
     * finds the trampoline now.
+    *
+    * `target` is the class that answers this kind of send -- the metaclass for a
+    * class method, the infraclass otherwise. That is what the loader does with
+    * the two method lists of a category (mulle-objc-load.c), and it is the only
+    * place a send of that kind looks: a methodlist on the infraclass is invisible
+    * to `[Foo bar]`.
     */
    list   = mulle_objc_universe_alloc_methodlist( universe, 1);
    method = &list->methods[ 0];
@@ -2298,7 +2594,7 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
    method->value                = (mulle_objc_implementation_t)
                                      mulle_js_objc_method_trampoline;
 
-   if( mulle_objc_class_add_methodlist( cls, list))
+   if( mulle_objc_class_add_methodlist( target, list))
    {
       JS_ThrowInternalError( ctx,
                  "objc_add_method(): the runtime refused \"%s\" on \"%s\"",
@@ -2307,29 +2603,21 @@ static JSValue   mulle_js_objc_add_method( JSContext *ctx, JSValue *this_val,
    }
 
    /*
-    * Only now is the function remembered. Should the table not grow, the method
-    * that was just added finds no function and reports it -- which is what a
-    * failure of this kind should look like: the runtime was already given the
-    * method and cannot be told otherwise.
+    * Only now is the function remembered. Should there be no memory for
+    * another block, the method that was just added finds no function and
+    * reports it -- which is what a failure of this kind should look like: the
+    * runtime was already given the method and cannot be told otherwise.
     */
-   if( mulle_js_objc_method_n >= mulle_js_objc_method_capacity)
+   entry = mulle_js_objc_method_new_entry();
+   if( ! entry)
    {
-      capacity = mulle_js_objc_method_capacity ? mulle_js_objc_method_capacity * 2 : 8;
-      table    = realloc( mulle_js_objc_method_table,
-                          capacity * sizeof( struct mulle_js_objc_method));
-      if( ! table)
-      {
-         JS_ThrowOutOfMemory( ctx);
-         goto fail;
-      }
-      mulle_js_objc_method_table    = table;
-      mulle_js_objc_method_capacity = capacity;
+      JS_ThrowOutOfMemory( ctx);
+      goto fail;
    }
-
-   entry = &mulle_js_objc_method_table[ mulle_js_objc_method_n++];
 
    entry->universe     = universe;
    entry->classid      = classid;
+   entry->is_meta      = is_meta;
    entry->methodid     = methodid;
    entry->ctx          = ctx;
    entry->function.val = JS_UNDEFINED;
@@ -2374,6 +2662,28 @@ static void   mulle_js_objc_register_global( JSContext *ctx, JSCFunction *func,
 }
 
 
+/*
+ * The three names Objective-C writes as words and JavaScript writes as values.
+ *
+ * nil is null, and that is not a convenience: a method that returns nil arrives
+ * as null (mulle_js_objc_value_from_object()), and null goes back the other way
+ * as nil, so `if( x == nil)` and `[nil foo]` are the same tests as their
+ * compiled versions instead of being two similar-looking things that are not.
+ *
+ * YES and NO are true and false, which is exactly what a BOOL argument is
+ * built from (mulle_js_objc_build_argument(), case _C_BOOL).
+ *
+ * Globals rather than engine keywords, deliberately: a word the engine reserves
+ * is a word a JavaScript program may not use, and these three are constants the
+ * Objective-C side publishes -- the engine has no business knowing them.
+ */
+static void   mulle_js_objc_register_value( JSContext *ctx, JSValue value,
+                                            const char *name)
+{
+   JS_SetPropertyStr( ctx, JS_GetGlobalObject( ctx), name, value);
+}
+
+
 static void   mulle_js_objc_init( JSContext *ctx)
 {
    JS_EnableObjectiveC( ctx, 1);
@@ -2381,6 +2691,9 @@ static void   mulle_js_objc_init( JSContext *ctx)
    /* a receiver written as a bare name is usually a class: only the runtime
       knows its classes, and one may appear at any time */
    JS_SetObjCClassLookupFunc( ctx, mulle_js_objc_class_lookup, NULL);
+   /* and a declaration is written with a type name, which is the classes plus
+      the words a method body writes its variables with */
+   JS_SetObjCTypeNameFunc( ctx, mulle_js_objc_is_type_name, NULL);
 
    mulle_js_objc_register_global( ctx, mulle_js_objc_get_class, "objc_get_class", 1);
    mulle_js_objc_register_global( ctx, mulle_js_objc_call, "objc_call", 2);
@@ -2388,6 +2701,10 @@ static void   mulle_js_objc_init( JSContext *ctx)
                              "objc_register_selector", 1);
    mulle_js_objc_register_global( ctx, mulle_js_objc_eval, "objc", 2);
    mulle_js_objc_register_global( ctx, mulle_js_objc_add_method, "objc_add_method", 4);
+
+   mulle_js_objc_register_value( ctx, JS_NULL, "nil");
+   mulle_js_objc_register_value( ctx, JS_TRUE, "YES");
+   mulle_js_objc_register_value( ctx, JS_FALSE, "NO");
 }
 
 
