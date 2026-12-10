@@ -9,17 +9,10 @@
       user="MulleWeb";
       repo="MulleJS";
       homepage="https://github.com/MulleWeb/MulleJS";
-      license="UNLICENSED";
+      license="BSD-3-Clause";
    };
    dependencies =
    (
-      {
-         domain="github";
-         name="mulle-quickjs";
-         repo="mulle-quickjs";
-         url="https://github.com/MulleWeb/mulle-quickjs";
-         user="MulleWeb";
-      },
       {
          description="🧱 MulleFoundationBase amalgamates Foundations projects";
          domain="github";
@@ -35,6 +28,14 @@
          repo="mulle-objc-tools";
          url="https://github.com/mulle-objc/mulle-objc-tools";
          user="mulle-objc";
+      },
+      {
+         description="MicroQuickJS";
+         domain="github";
+         name="mulle-quickjs";
+         repo="mulle-quickjs";
+         url="https://github.com/MulleWeb/mulle-quickjs";
+         user="MulleWeb";
       }
    );
 }
