@@ -4,12 +4,15 @@ Craftinfo for mulle-sde to build [mulle-quickjs](//github.com/MulleWeb/mulle-qui
 
 ``` bash
 mulle-sde dependency add --github MulleWeb mulle-quickjs
-mulle-sde dependency set mulle-quickjs nodetype git
-mulle-sde dependency set mulle-quickjs url "https://github.com/MulleWeb/mulle-quickjs.git"
-mulle-sde dependency set mulle-quickjs branch objective-c
+mulle-sde dependency set mulle-quickjs nodetype tar
+mulle-sde dependency set mulle-quickjs tag latest-0.1
 mulle-sde dependency set mulle-quickjs include mquickjs.h
-mulle-sde dependency set mulle-quickjs tag ""
 ```
+
+The dependency is fetched as a released tar archive, like every other
+dependency here. Do not point it at a branch: `objective-c` only exists in the
+gitolite repository, GitHub has just `master` and `prerelease`, so a
+`branch=objective-c` fetch fails in CI.
 
 ## Why there is a build script
 
